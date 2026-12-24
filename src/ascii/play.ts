@@ -3,6 +3,7 @@
    scrolls the page over it; the crab hears the pointer from the window. */
 import { mount } from "ascii.rest";
 import type { Frame } from "ascii.rest";
+import { MAX } from "ascii.rest/kit";
 import { crab, type Crab } from "./crab";
 import { INKS, layers } from "./layers";
 
@@ -30,11 +31,12 @@ export function play(el: HTMLElement) {
     cw = probe.getBoundingClientRect().width / 20 || cw;
     lh = parseFloat(getComputedStyle(live).lineHeight) || lh;
     probe.remove();
-    const c = Math.floor(el.clientWidth / cw), r = Math.floor(el.clientHeight / lh);
+    const c = Math.min(MAX.cols, Math.floor(el.clientWidth / cw)), r = Math.min(MAX.rows, Math.floor(el.clientHeight / lh)); // the kit throws above MAX
     if ((c === cols && r === rows) || c < 20 || r < 6) return;
     halt();
     cols = c; rows = r;
     it = crab(cols, rows, Math.min((cols * 0.55) / 48, ((rows - (foot ? 4 : 1)) * 2) / (foot ? 28 : 27), 1.25), { seed: foot ? 2 : 1, sand: foot ? 2 : 0 });
+    el.classList.add("on"); // only now, so the still stays if the crab cannot be built
     it.shades(light(), true);
     if (!foot) setTimeout(() => it?.snap(), 350); // a hello, so it is seen to move at once
     still();
@@ -90,7 +92,6 @@ export function play(el: HTMLElement) {
   // glyphs are measured once the mono font is in, and again whenever the band changes size
   document.fonts.ready.then(() => {
     el.append(live);
-    el.classList.add("on");
     build();
     new ResizeObserver(build).observe(el);
   });

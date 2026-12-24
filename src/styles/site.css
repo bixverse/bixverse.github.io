@@ -146,8 +146,9 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 
 /* hero: a poster that stops short of the fold so the next section shows */
 .hero { height: 590px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-/* the crab's band fills the row above the title, clear of the nav; it takes no pointer events, so the page scrolls over it */
-.crab { display: grid; align-content: end; justify-items: center; min-width: 0; overflow: clip; pointer-events: none; user-select: none; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 8px; line-height: 1.2; font-variant-ligatures: none; contain: layout paint; -webkit-text-stroke: 0.04em currentColor; }
+/* the crab's band fills the row above the title, clear of the nav; it takes no pointer events, so the page scrolls over it.
+   ascii.rest draws at most 320 columns of 0.6em, so above 1536px the glyphs grow to keep the band full width */
+.crab { display: grid; align-content: end; justify-items: center; min-width: 0; overflow: clip; pointer-events: none; user-select: none; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: max(8px, 100vw / 192); line-height: 1.2; font-variant-ligatures: none; contain: layout paint; -webkit-text-stroke: 0.04em currentColor; }
 /* the crab keeps its rust whatever the palette */
 .crab { --color-accent: oklch(70% 0.19 38); --color-accent-text: oklch(76% 0.16 42); }
 [data-theme="light"] .crab { --color-accent: oklch(54% 0.2 35); --color-accent-text: oklch(46% 0.19 33); }
@@ -156,7 +157,7 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 .crab.on .crab-still { display: none; }
 .crab-live { justify-self: start; }
 .crab-hero { grid-area: 1 / 1; margin: 84px 0 var(--space-lg); }
-.crab-foot { height: 176px; margin-bottom: var(--space-xl); }
+.crab-foot { height: 22em; margin-bottom: var(--space-xl); }
 .a-dim { color: oklch(52% 0.17 35); }
 [data-theme="light"] .a-dim { color: oklch(60% 0.15 38); }
 .a-ink { color: var(--color-accent); }
@@ -169,11 +170,10 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 [data-theme="light"] .a-bed { color: oklch(76% 0.085 48); }
 /* a sideways drag leads the crab; up and down still scrolls the page */
 .hero, .foot { touch-action: pan-y pinch-zoom; }
-/* one crab at every width: the phone's small dense glyphs, a third larger on a wide screen and no more, so it stays crisp */
+/* one crab at every width: the phone's small dense glyphs, a third larger on a wide screen, and larger still only above 1536px */
 @media (max-width: 60rem) {
   .crab { font-size: 6px; }
   .crab-hero { margin-top: 76px; }
-  .crab-foot { height: 132px; }
 }
 @media print { .crab { display: none; } }
 .hero-in {
