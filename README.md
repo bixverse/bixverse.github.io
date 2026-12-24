@@ -12,7 +12,7 @@ npm run dev      # http://localhost:4321
 npm run build    # writes dist/
 ```
 
-Pages are in `src/pages/`, the shared head, nav and footer in `src/layouts/Base.astro`, the styles in `src/styles/site.css`. The only dependencies are Astro and ascii.rest; the fonts (Fira Sans, Fira Mono, and JetBrains Mono for the crab) are served from `public/fonts/`, and a page makes no request to another host.
+Pages are in `src/pages/`, the shared head, nav and footer in `src/layouts/Base.astro`, the styles in `src/styles/site.css`. The only dependencies are Astro and ascii.rest; the fonts (Inter, Fira Mono, and JetBrains Mono for the crab) are served from `public/fonts/`, and a page makes no request to another host.
 
 ## Where the facts live
 

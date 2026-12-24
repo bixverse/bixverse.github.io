@@ -1,9 +1,9 @@
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/fira-sans-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/fira-sans-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/fira-sans-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/fira-sans-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/fira-sans-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/fira-sans-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/inter-500-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/inter-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-600-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Fira Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/fira-mono-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Fira Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/fira-mono-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/jetbrains-mono-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -40,8 +40,8 @@
   --color-cool: oklch(82% 0.08 190);
   --ember-3: oklch(95% 0.04 80); /* the crab's eyes */
 
-  --font-display: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Fira Mono", ui-monospace, monospace;
 }
 [data-theme="light"] {
@@ -89,7 +89,7 @@ code, pre { font-family: var(--font-outlier); font-size: var(--text-sm); font-va
 html:not(.js) .js-only, html.js .nojs-only { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-h1, h2, h3 { margin: 0; font-variant-numeric: tabular-nums; font-family: var(--font-display); font-weight: 600; font-synthesis: none; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-synthesis: none; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 h1 { font-size: var(--text-display); line-height: 0.98; letter-spacing: -0.025em; }
 h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 
@@ -110,7 +110,7 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 }
 .brand { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; }
 .brand img { width: auto; height: 30px; }
-.wordmark { font-family: var(--font-display); font-weight: 600; font-size: 1.1875rem; letter-spacing: -0.02em; }
+.wordmark { font-family: var(--font-display); font-weight: 600; font-size: min(1.1875rem, 6vw); letter-spacing: -0.02em; }
 .nav-links { display: flex; align-items: center; margin-left: var(--space-xs); }
 .nav-links a, .nav-menu a, .nav summary {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-pill);
@@ -183,7 +183,7 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 }
 /* the headline is sized to its column as well as the screen, so it holds two lines beside the credits */
 .title { min-width: 0; display: grid; gap: var(--space-lg); container-type: inline-size; }
-.title h1 { font-size: min(var(--text-display), 10.3cqi); }
+.title h1 { font-size: min(var(--text-display), 10cqi); }
 .lede { font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink-2); max-width: 34em; text-wrap: balance; }
 .credits { min-width: 0; display: grid; gap: var(--space-lg); padding-top: var(--space-xs); }
 .btn {
@@ -286,7 +286,7 @@ body:has(input[value="gpu"]:checked) [data-hw="cpu"], body:not(:has(input[value=
 .run { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-md); color: var(--color-muted); }
 .run b { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
 .run.own { color: var(--color-ink); }
-.run.own b { font-size: clamp(3.25rem, 6.4vw, 5.5rem); line-height: 1; color: var(--color-accent-text); }
+.run.own b { font-size: clamp(min(3.25rem, 20vw), 6.4vw, 5.5rem); line-height: 1; color: var(--color-accent-text); }
 .run i { flex: 0 0 100%; margin-top: var(--space-xs); }
 .run i::before { content: ""; display: block; width: calc(100% * var(--w)); min-width: 4px; height: 16px; border-radius: 3px; background: var(--color-edge); }
 .run.own i::before { background: var(--color-accent); }
@@ -385,7 +385,7 @@ caption { text-align: left; padding-bottom: var(--space-sm); font-weight: 500; c
 th, td { padding: var(--space-sm) var(--space-md); text-align: left; border-bottom: 1px solid var(--color-rule); font-weight: 400; }
 thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); border-bottom-color: var(--color-edge); }
 .num { text-align: right; }
-.table-foot { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; color: var(--color-ink-2); max-width: 38rem; text-wrap: pretty; }
+.table-foot { overflow-wrap: anywhere; color: var(--color-ink-2); max-width: 38rem; text-wrap: pretty; }
 .full { min-width: 40rem; }
 .full th, .full td { white-space: nowrap; }
 .full tbody tr:last-child td { border-bottom: 0; }
@@ -493,8 +493,9 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
   .index li { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2xs); }
   .setup, .extras { grid-template-columns: minmax(0, 1fr); }
   .setup dd, .extras dd { margin-bottom: var(--space-xs); }
-  .code figcaption { padding-left: var(--space-md); gap: var(--space-xs); }
+  .code figcaption { padding-left: var(--space-md); gap: var(--space-xs); flex-wrap: wrap; }
   .code figcaption .copy { margin-left: auto; padding-inline: var(--space-xs); }
+  .code figcaption > span { flex: 1 1 6rem; }
   .topic summary { min-height: 64px; column-gap: var(--space-md); }
   .install-cmd { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; padding-block: var(--space-sm); }
   .duels li { grid-template-columns: minmax(0, 1fr); }
@@ -505,7 +506,7 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
   .duel .secs { font-size: var(--text-title); }
   .versus-grid { grid-template-columns: minmax(0, 1fr); }
   .versus { padding: var(--space-lg); gap: var(--space-md); }
-  .code figcaption code { flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code figcaption code { flex: 1 1 6rem; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (max-width: 599.98px) {
   /* blurring what moves behind it costs more than it shows */
@@ -519,7 +520,7 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
   .shown { order: 2; min-width: 0; }
   .cat-bar .chips { order: 3; gap: var(--space-2xs); width: 100%; }
   .cat-bar .chips label { flex: 1 1 auto; }
-  .cat-bar .chips label span { flex: 1; justify-content: center; padding: 0 var(--space-2xs); }
+  .cat-bar .chips label span { flex: 1; justify-content: center; padding: 0 var(--space-2xs); gap: 4px; font-size: 0.8125rem; }
   h1, h2 { overflow-wrap: anywhere; }
   .cmd pre { padding-inline: var(--space-sm) var(--space-2xs); }
   .cmd .copy { padding-inline: var(--space-xs) var(--space-sm); }
@@ -534,7 +535,7 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
   .bench-jump { flex-wrap: nowrap; width: calc(100% + 2 * var(--gutter)); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .bench-jump a { flex: none; }
 }
-/* the narrowest phones: the four language chips take two rows so none is cut off; the three recall chips fit on one */
+/* the narrowest phones: the four language chips may wrap to two rows so none is cut off; the three recall chips fit on one */
 @media (max-width: 22.5rem) {
   .nav { padding: 0 var(--space-2xs) 0 var(--space-sm); }
   .nav-menu summary { padding-inline: var(--space-xs); }
@@ -556,6 +557,7 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
   .full .lib { display: block; color: var(--color-ink-2); }
   .full tr.own .lib { color: var(--color-accent-text); }
   .full .libcol { display: none; }
+  .full thead th { font-size: 0.75rem; }
 }
 /* reduced motion: keep colour feedback, drop movement */
 @media (prefers-reduced-motion: reduce) {
