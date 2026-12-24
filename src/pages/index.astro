@@ -11,7 +11,7 @@ const tagline = `From 10x files to enrichment.`;
 // The six cards of each side: [title, topic id, group, our bar, the bar beside it, its page in the docs, what that page is]. Every
 // value is read from site.ts; "Peak memory" shows the peaks of its two bars.
 const sides = [
-  ["cpu", "1M simulated cells, 8 cores, 24 GB. brisc matches the whole run at twice the memory, and clusters faster.", [
+  ["cpu", "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster. Scanpy’s UMAP optimises on one thread.", [
     ["Whole run", "end-to-end", 0, 0, 3, "vignettes/single_cell_big_data/", "Scaling to millions of cells"],
     ["Peak memory", "end-to-end", 0, 0, 3, "vignettes/single_cell_io/", "Data in and out"],
     ["Neighbour graph", "steps", 0, 0, 4, "vignettes/knn_searches/", "kNN searches"],
@@ -20,10 +20,10 @@ const sides = [
     ["Marker genes", "steps", 3, 0, 3, "api/de/", "Differential expression"],
   ]],
   ["gpu", "bixverse on an M1 Max GPU against its own CPU run, 1M simulated cells.", [
-    ["t-SNE", "gpu-steps", 0, 1, 0, "api/gpu/embed/", "GPU embeddings"],
+    ["FFT t-SNE", "gpu-steps", 0, 1, 0, "api/gpu/embed/", "GPU embeddings"],
     ["Neighbour graph", "gpu-steps", 1, 1, 0, "api/gpu/graph/", "GPU neighbours"],
     ["UMAP", "gpu-steps", 2, 1, 0, "api/gpu/embed/", "GPU embeddings"],
-    ["Neighbour search, 2.9M real cells", "gpu-knn", 1, 1, 0, "vignettes/knn_searches/", "kNN searches"],
+    ["nndescent search, 2.9M real cells", "gpu-knn", 1, 1, 0, "vignettes/knn_searches/", "kNN searches"],
     ["Harmony", "gpu-steps", 4, 1, 0, "api/gpu/integrate/", "GPU integration"],
     ["Whole run", "gpu-run", 0, 1, 0, "api/gpu/", "The GPU wheel"],
   ]],
@@ -41,15 +41,15 @@ const tools = ([
   ["Bonsai, 10,000 cells", "bonsai", 0, 0, 1],
   ["MILK, 50,000 cells", "milk", 0, 1, 2],
   ["Copy number, 50,000 cells", "copy-number", 0, 0, 1],
-  ["NEBULA, 20,000 cells", "nebula", 0, 0, 1],
+  ["NEBULA-LN, 20,000 cells", "nebula", 0, 0, 1],
 ] as const).map(([title, id, g, a, b]) => {
   const t = toolTopics.find((t) => t.id === id)!;
   return { title, href: `/benchmarks/tools/#${id}`, page: t.docs[0], doc: t.docs[1], bars: [t.groups[g].bars[a], t.groups[g].bars[b]].map((x) => [x[0].split(",")[0], x[1]]) };
 });
 const ivf = (lib: string) => bench.find((r) => r[0] === "ivf" && r[1] === lib)![4]!.toFixed(1);
-tools.push({ title: "Neighbour search, 2.9M cells", href: "/benchmarks/#self-knn", page: docs.python + "vignettes/knn_searches/", doc: "kNN searches", bars: [["bixverse", ivf("ann_search")], ["faiss", ivf("faiss")]] });
+tools.push({ title: "IVF search, 2.9M cells", href: "/benchmarks/#self-knn", page: docs.python + "vignettes/knn_searches/", doc: "kNN searches", bars: [["bixverse", ivf("ann_search")], ["faiss", ivf("faiss")]] });
 const main = [
-  { name: "Python", what: "Single cell and bulk analysis on disk-backed data.", docs: docs.python, repo: "https://github.com/bixverse/bixverse-rs", links: [["PyPI", "https://pypi.org/project/bixverse"]] as [string, string][] },
+  { name: "Python", what: "Single-cell analysis on disk-backed data.", docs: docs.python, repo: "https://github.com/bixverse/bixverse-rs", links: [["PyPI", "https://pypi.org/project/bixverse"]] as [string, string][] },
   { name: "R", what: "Single cell, GSEA, bulk DGE and networks.", docs: docs.r, repo: "https://github.com/GregorLueg/bixverse", links: [] },
   { name: "Rust", what: "The crates underneath, for your own tools.", docs: docs.rust, repo: "https://github.com/bixverse/bixverse-rs", links: [["crates.io", "https://crates.io/crates/bixverse-rs"]] as [string, string][] },
 ];
@@ -100,7 +100,7 @@ const source = benchSource(benchTopics[1]);
   <section class="s-proof" aria-labelledby="h-tools">
     <div class="wrap">
       <h2 id="h-tools">Against the original tools</h2>
-      <p class="hw-line">The same methods, rewritten in Rust and kept together in bixverse.</p>
+      <p class="hw-line">Rust versions, each timed beside the original or an established tool.</p>
       <ul class="versus-grid">
         {tools.map(({ title, href, page, doc, bars }) => (
           <li class="versus">
@@ -131,7 +131,7 @@ const source = benchSource(benchTopics[1]);
     <div class="wrap stackup">
       <h2 id="h-docs">Documentation</h2>
       <DocCards rows={main} />
-      <p class="links"><a class="more" href="/docs/">All {projects} projects</a></p>
+      <p class="links"><a class="more" href="/packages/">All {projects} projects</a></p>
     </div>
   </section>
 </Base>

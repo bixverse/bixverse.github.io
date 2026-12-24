@@ -4,11 +4,11 @@ import Bars from "../../components/Bars.astro";
 import { toolTopics, benchSource, benchSourceLabel } from "../../data/site";
 ---
 
-<Base title="bixverse against the original tools" description="Sanity, Bonsai, MILK, Palantir, copy number and NEBULA in bixverse, each timed beside the original implementation, with sources.">
+<Base title="bixverse against the original tools" description="Sanity, Bonsai, MILK, Palantir, copy number and NEBULA in Rust, each timed beside the original or an established tool, with sources.">
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Original tools</h1>
-      <p class="lede">The same methods, rewritten in Rust and kept together in bixverse.</p>
+      <p class="lede">Rust versions, each timed beside the original or an established tool.</p>
       <nav class="jump bench-jump" aria-label="Tools">
         {toolTopics.map((t) => <a href={`#${t.id}`}>{t.head}</a>)}
         <a href="/benchmarks/#self-knn">Neighbour search</a>

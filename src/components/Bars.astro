@@ -11,7 +11,7 @@ const num = (v: string) => Number(v.replace(/,/g, ""));
       <li>
         <h3 style={`grid-row: 1 / span ${g.bars.length}`}>{g.name}</h3>
         {g.bars.map(([label, v, other, peak]) => (
-          <p class:list={["duel", !other && "own"]}><span class="who">{label}</span><span class="track"><span class="bar" style={`--w: ${(num(v) / longest).toFixed(4)}`}></span><span class="secs">{v} s</span>{peak && <span class="peak">{peak} GB</span>}</span></p>
+          <p class:list={["duel", !other && "own"]}><span class="who">{label}</span><span class="track"><span class="bar" style={`--w: ${(num(v) / longest).toFixed(4)}`}></span><span class="secs">{v.replace(/^\d(?=\d{3}(\.|$))/, "$&,")} s</span>{peak && <span class="peak">{peak} GB</span>}</span></p>
         ))}
       </li>
     );

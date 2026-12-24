@@ -32,7 +32,7 @@ const setup = [
         <nav class="jump bench-jump" aria-label="Topics" data-hw={hw}>
           {benchTopics.filter((t) => t.hw === hw).map((t) => <a href={`#${t.id}`}>{t.head}</a>)}
           {hw === "cpu" && <><a href="#sizes">By size</a><a href="#self-knn">Neighbour search</a></>}
-          <a href={`#${hw}-scores`}>Same answer</a>
+          <a href={`#${hw}-scores`}>Scores</a>
           <a href="#more">More</a>
         </nav>
       ))}
@@ -84,7 +84,7 @@ const setup = [
               <p>2,857,393 real cells, k = 15. Apple M1 Max, 10 threads.</p>
             </div>
             <Duels />
-            <h3 class="sub">Every row, seconds by recall</h3>
+            <h3 class="sub">Every CPU row, seconds by recall</h3>
             <div class="tablebox scroll" tabindex="0" role="region" aria-label="Neighbour search table, scrolls sideways on small screens">
               <table class="full">
                 <thead>
@@ -114,7 +114,7 @@ const setup = [
       <section class="bench" id={`${hw}-scores`} aria-labelledby={`h-${hw}-scores`}>
         <div class="wrap">
           <div class="lead wide">
-            <h2 id={`h-${hw}-scores`}>Same answer</h2>
+            <h2 id={`h-${hw}-scores`}>Scores</h2>
             <p>{hw === "cpu" ? "Scores against the simulated truth at 1M cells, 1 is perfect. A parity check, not a ranking." : "The GPU runs score like the CPU run, 1M simulated cells."}</p>
           </div>
           <div class="tablebox scroll" tabindex="0" role="region" aria-label="Scores against the truth, scrolls sideways on small screens">
@@ -136,11 +136,11 @@ const setup = [
   ))}
   <section class="bench" id="more" aria-labelledby="h-more">
     <div class="wrap">
-      <p class="links"><a class="more" href="/benchmarks/tools/">Benchmarks against the original tools</a></p>
       <h2 id="h-more">More in the project docs</h2>
       <ul class="index">
         {benchDocs.map(([what, repo, href]) => <li><a class="name" href={href}>{what}</a><span class="what">{repo}</span></li>)}
       </ul>
+      <p class="links"><a class="more" href="/benchmarks/tools/">Benchmarks against the original tools</a></p>
     </div>
   </section>
 </Base>

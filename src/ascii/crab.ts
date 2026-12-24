@@ -4,7 +4,8 @@
  * sampled four times a cell, so an edge takes the character that fills the same quarters and the crab can move by less
  * than a cell. Colour index 0 is the dim rust, 1 the rust orange, 2 the eyes, 3 the sunglasses it wears on the light page, 4 the
  * sea bed behind it. With `sand` it is the playground at the foot of a page: fish, a snail, weed, coral, bubbles and sand,
- * sampled the same way, that answer the pointer and the crab.
+ * sampled the same way, that answer the pointer and the crab. Without it, the hero, the same sea is only hinted at: a few
+ * low tufts of weed, a starfish, one or two small fish and the odd bubble, all in the faint ink.
  *
  * Units: one unit is a cell's width, so a row is two units tall. Local coordinates (u, v) have the ground at v = 0 and
  * up as negative v, and are multiplied by `size` on the way to the stage.
@@ -61,9 +62,10 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
   const puff = (at: number, many: number, up = 9) => { for (let k = 0; k < many && dust.length < 40; k++) dust.push({ x: at, y: 0, vx: (rand() * 2 - 1) * 9, vy: up * (0.4 + rand()), life: 0.35 + rand() * 0.4 }); };
   const bubble = (at: number, from = ground - 1) => { if (bubbles.length < 18) bubbles.push({ x: at, y: from, vx: rand() * 6, vy: 2.2 + rand() * 2.4, life: 1 }); };
   // the scenery's places are fixed; only the weed has a state, how far it is bent and pressed down
-  const fish = Array.from({ length: play ? (cols > 150 ? 3 : 2) : 0 }, (_, i) => ({ x: i % 2 ? cols - 8 : 8 + i * 30, y: 3 + i * 2, k: i ? 1 : 1.45, v: (i % 2 ? -1 : 1) * (4 + rand() * 3), dart: 0 }));
+  const fish = Array.from({ length: (cols > 150 ? 3 : 2) - (play ? 0 : 1) }, (_, i) => ({ x: i % 2 ? cols - 14 : 14 + i * 30, y: 4 + i * 2, k: !play ? 1.15 - 0.15 * i : i ? 1 : 1.45, v: (i % 2 ? -1 : 1) * (4 + rand() * 3), dart: 0 }));
   const beds: { x: number; kind: string; k: number; bend: number; flat: number }[] = [];
   if (play) for (let c = 7, k = 0; c < cols - 6; c += 13 + Math.floor(hash(k, 6) * 12), k++) beds.push({ x: c, kind: ["weed", "coral", "weed", "rock", "weed", "star"][k % 6], k, bend: 0, flat: 0 });
+  else for (let c = 9 + Math.floor(hash(seed, 9) * 6), k = 0; c < cols - 6; c += 34 + Math.floor(hash(k, 9) * 30), k++) beds.push({ x: c, kind: k % 4 === 1 ? "star" : "weed", k, bend: 0, flat: 0 });
   const snail = { x: cols * 0.2, dir: 1, hide: 0 };
   const REST = 0.52, open = [REST, REST]; // half the angle of a claw's mouth
   const feet = Array.from({ length: LEGS * 2 }, (_, i) => ({ x: x + homeOf(i) * size, from: 0, to: 0, p: -1 }));
@@ -101,7 +103,7 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
     vx += clamp(want - vx, -push * size * dt, push * size * dt);
     x = clamp(x + vx * dt, Math.min(x, cols / 2 - span), Math.max(x, cols / 2 + span));
     // squash: a spring, pushed down by anticipation and by landing
-    if (prep > 0 && (prep -= dt) <= 0) { vy = play ? 25 : 21; if (play) { bubble(x - 16 * size, ground - 8 * size); bubble(x + 16 * size, ground - 8 * size); } }
+    if (prep > 0 && (prep -= dt) <= 0) { vy = play ? 25 : 21; bubble(x - 16 * size, ground - 8 * size); if (play) bubble(x + 16 * size, ground - 8 * size); } // one bubble in the hero, two at the foot
     cv += (-(crouch - (wind > 0 ? 0.7 : prep > 0 ? 1 : 0)) * 300 - cv * 17) * dt;
     crouch += cv * dt;
     y += vy * dt;
@@ -255,8 +257,9 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
     }
   };
 
-  // the foot's scenery, edge to edge
+  // the scenery, edge to edge: all of it at the foot, a hint of it in the hero
   function seabed(t: number, dt: number, s: Stage) {
+    const low = play ? 1 : Math.min(0.6, ground / 40); // the hero's weed is low, and lower still on a shallow band
     for (let r = ground + 1; r < rows; r++) for (let c = 0; c < cols; c++) {
       const h = hash(c, r);
       if (h < 0.12) s.set(c, r, h < 0.012 ? "o" : h < 0.07 ? "." : "'", BED);
@@ -276,7 +279,7 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
         b.bend += ((near ? (Math.sign(off) || 1) * 5 : shy) - b.bend) * Math.min(1, dt * 7);
         b.flat += ((near ? 0.75 : 0) - b.flat) * Math.min(1, dt * 9);
         for (let j = 0; j < 1 + (b.k % 4 ? 1 : 2); j++) {
-          const high = (9 + 13 * hash(b.k * 5 + j, 7)) * (1 - b.flat), foot = b.x + (j - 0.5) * 5;
+          const high = (9 + 13 * hash(b.k * 5 + j, 7)) * (1 - b.flat) * low, foot = b.x + (j - 0.5) * 5;
           for (let r = Math.floor((base - high) / 2); r <= ground; r++) {
             // each half row has its own middle and leaves, left and right by turns
             const ends = [0.5, 1.5].map((d) => {
@@ -289,18 +292,20 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
           }
         }
       }
-      if (!near && b.kind !== "star" && rand() < dt * 0.16) bubble(b.x, ground - 5);
+      if (!near && b.kind !== "star" && rand() < dt * (play ? 0.16 : 0.03)) bubble(b.x, ground - 5 * low);
     }
-    // a snail on the sand line, which pulls into its shell when the crab or the pointer comes close
-    const scared = Math.abs(snail.x - x) < reach + 3 || (ptr && Math.abs(snail.x - ptr.x) < 8 && ptr.y > ground - 5);
-    snail.hide = scared ? 0.8 : snail.hide - dt;
-    if (snail.hide <= 0) { snail.x += snail.dir * dt * 1.4; if (snail.x < 7 || snail.x > cols - 8) snail.dir *= -1; }
-    const d = snail.dir, out = snail.hide <= 0;
-    fill(s, snail.x - 8, snail.x + 8, ground - 3, ground, (px, v) => {
-      const u = (px - snail.x) * d, up = base - v;
-      return ((u + 0.5) / 3) ** 2 + ((up - 2.6) / 2.7) ** 2 < 1 || (out && up < 1.1 && up > 0 && u > -4.5 && u < 5) || (out && u > 4 && u < 5.2 && up > 0 && up < 3.6);
-    }, DIM);
-    s.set(Math.round(snail.x - 0.5 * d - 0.5), ground - 1, "@", MID);
+    if (play) {
+      // a snail on the sand line, which pulls into its shell when the crab or the pointer comes close
+      const scared = Math.abs(snail.x - x) < reach + 3 || (ptr && Math.abs(snail.x - ptr.x) < 8 && ptr.y > ground - 5);
+      snail.hide = scared ? 0.8 : snail.hide - dt;
+      if (snail.hide <= 0) { snail.x += snail.dir * dt * 1.4; if (snail.x < 7 || snail.x > cols - 8) snail.dir *= -1; }
+      const d = snail.dir, out = snail.hide <= 0;
+      fill(s, snail.x - 8, snail.x + 8, ground - 3, ground, (px, v) => {
+        const u = (px - snail.x) * d, up = base - v;
+        return ((u + 0.5) / 3) ** 2 + ((up - 2.6) / 2.7) ** 2 < 1 || (out && up < 1.1 && up > 0 && u > -4.5 && u < 5) || (out && u > 4 && u < 5.2 && up > 0 && up < 3.6);
+      }, DIM);
+      s.set(Math.round(snail.x - 0.5 * d - 0.5), ground - 1, "@", MID);
+    }
     // fish cross the open water; they flee the pointer and the crab, ahead of it if it runs, and turn back rather than swim into it
     for (const f of fish) {
       const long = 6 * f.k, byPtr = ptr && Math.abs(f.x - ptr.x) < 6 + long && Math.abs(f.y - ptr.y) < 4;
@@ -315,15 +320,15 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
       if (f.x < -long - 2 || f.x > cols + long + 2) { // gone; back from the side the crab is further from
         const left = x > cols / 2;
         f.x = left ? -long - 1 : cols + long + 1; f.v = Math.abs(f.v) * (left ? 1 : -1); f.dart = 0;
-        f.y = 2 + rand() * Math.max(1, ground - 9);
+        f.y = 1.5 + 2 * f.k + rand() * Math.max(1, ground - 11); // the tail fin stays on the stage
       }
       const cy = f.y * 2 + Math.sin(t * 1.3 + f.v) * 0.8, wag = Math.sin(t * (f.dart > 0 ? 26 : 7) + f.v) * 0.7;
       const clear: Stage = { set: (c, r, ch, ink) => { if (Math.abs(c - x) > reach) s.set(c, r, ch, ink); } };
       fill(clear, f.x - long - 1, f.x + long + 1, cy / 2 - 3, cy / 2 + 3, (px, v) => {
         const u = ((px - f.x) * dir) / f.k, w = (v - cy) / f.k;
         return (u / 4.2) ** 2 + (w / 2.2) ** 2 < 1 || (u < -3 && u > -6.4 && Math.abs(w - wag) < 0.5 + (-3 - u) * 0.75);
-      }, DIM);
-      clear.set(Math.floor(f.x + dir * 2.3 * f.k), Math.floor((cy - 0.4) / 2), "o", HOT);
+      }, play ? DIM : BED);
+      clear.set(Math.floor(f.x + dir * 2.3 * f.k), Math.floor((cy - 0.4) / 2), "o", play ? HOT : MID);
     }
     // bubbles rise and wobble, behind the crab; the pointer pops one it touches
     for (let k = bubbles.length - 1; k >= 0; k--) {
@@ -331,7 +336,7 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
       if (b.life < 1) { if ((b.life -= dt * 5) <= 0) { bubbles.splice(k, 1); continue; } }
       else { b.y -= b.vy * dt; if (b.y < 0.5 || (ptr && Math.abs(b.x - ptr.x) < 2 && Math.abs(b.y - ptr.y) < 1.5)) b.life = 0.99; }
       const c = Math.round(b.x + Math.sin(b.y * 1.3 + b.vx)), r = Math.round(b.y);
-      if (Math.abs(c - x) > reach || r < brow - 3) s.set(c, r, b.life < 1 ? "*" : ground - b.y < 4 ? "." : "o", b.life < 1 ? MID : DIM);
+      if (Math.abs(c - x) > reach || r < brow - 3) s.set(c, r, b.life < 1 ? "*" : ground - b.y < 4 ? "." : "o", b.life < 1 ? MID : play ? DIM : BED);
     }
   }
 
@@ -356,7 +361,7 @@ export function crab(cols: number, rows: number, size: number, { seed = 1, sand 
     // nothing is drawn off the stage, wherever a jump or a falling pair of glasses puts it
     const on: Stage = { set: (c, r, ch, k) => { if (c >= 0 && c < cols && r >= 0 && r < rows) s.set(c, r, ch, k); } };
     for (let c = 0; c < cols; c++) s.set(c, ground, "_", play ? BED : DIM);
-    if (sand) seabed(t, dt, on);
+    seabed(t, dt, on);
     grains(dt, on);
     draw(t, on);
   });

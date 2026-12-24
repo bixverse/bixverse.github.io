@@ -9,7 +9,7 @@ const share = new URL("/og.png", Astro.site);
 const pages = [
   ["/start/", "Install"],
   ["/pipeline/", "Pipeline"],
-  ["/methods/", "Methods"],
+  ["/packages/", "Packages"],
 ];
 const benchPages = [
   ["/benchmarks/", "Whole workflow"],
@@ -69,7 +69,6 @@ const here = Astro.url.pathname;
             {benchPages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
           </div>
         </details>
-        <a href="/docs/" aria-current={here === "/docs/" ? "page" : undefined}>Docs</a>
         <a href={org}>GitHub</a>
       </nav>
       <details class="nav-menu">
@@ -77,7 +76,6 @@ const here = Astro.url.pathname;
         <nav aria-label="Site, small screens">
           {pages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
           {benchPages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>Benchmarks: {label.toLowerCase()}</a>)}
-          <a href="/docs/" aria-current={here === "/docs/" ? "page" : undefined}>Docs</a>
           <a href={org}>GitHub</a>
         </nav>
       </details>
@@ -102,7 +100,7 @@ const here = Astro.url.pathname;
       <Crab where="foot" />
       <div class="wrap">
         <div class="strip">
-          <p class="fine">MIT and created by <a href="https://github.com/GregorLueg">Gregor Lueg</a>.</p>
+          <p class="fine">MIT licence. Created by <a href="https://github.com/GregorLueg">Gregor Lueg</a>. Collaborator: <a href="https://github.com/Thokas99">Thomas Sirchi</a>.</p>
           <p class="strip-links"><a href="https://github.com/orgs/bixverse/discussions">Discussions</a></p>
         </div>
       </div>
@@ -148,12 +146,8 @@ const here = Astro.url.pathname;
       addEventListener("click", (e) => drops.forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
       addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        root.classList.add("gloss-off");
         drops.forEach((d) => { if (d.open) { d.open = false; d.querySelector("summary")!.focus(); } });
       });
-
-      // Escape also hides the note on a method name, until the pointer or the focus reaches another element.
-      for (const type of ["pointerover", "focusin"]) addEventListener(type, () => root.classList.remove("gloss-off"));
 
       // Install tabs and every copy button on the page.
       document.querySelectorAll<HTMLElement>("[data-install]").forEach((box) => {
@@ -162,7 +156,8 @@ const here = Astro.url.pathname;
         const out = box.querySelector<HTMLElement>("[data-out]")!;
         const pick = (t: HTMLElement, focus = false) => {
           tabs.forEach((b) => { b.setAttribute("aria-selected", String(b === t)); b.tabIndex = b === t ? 0 : -1; });
-          out.textContent = t.dataset.cmd!;
+          // as in Cmd.astro: a flag or a hyphenated name stays on one line
+          out.replaceChildren(...t.dataset.cmd!.split(/(--\S+|\w+(?:-\w+)+)/).map((s, i) => i % 2 ? Object.assign(document.createElement("span"), { className: "flag", textContent: s }) : s));
           panel.setAttribute("aria-labelledby", t.id);
           if (focus) t.focus();
         };

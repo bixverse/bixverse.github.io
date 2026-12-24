@@ -31,13 +31,13 @@ export const scriptInstall = 'uv pip install "bixverse[embed]"';
 
 // bixverse-rs README, "Crates" table, version 0.15.0: [crate, what it holds, builds on].
 export const crates: Record<string, [string, string[]]> = {
-  "bixverse-atac": ["Single cell ATAC", ["bixverse-sc"]],
+  "bixverse-atac": ["Single-cell ATAC", ["bixverse-sc"]],
   "bixverse-mlx": ["Experimental MLX backend, Apple Silicon only", ["bixverse-sc"]],
-  "bixverse-sc-gpu": ["GPU single cell methods", ["bixverse-sc", "bixverse-gpu"]],
+  "bixverse-sc-gpu": ["GPU single-cell methods", ["bixverse-sc", "bixverse-gpu"]],
   "bixverse-sc-export": ["A store to h5ad or AnnData Zarr", ["bixverse-sc-data"]],
-  "bixverse-sc": ["The rest of the single cell suite", ["bixverse-methods", "bixverse-sc-data"]],
+  "bixverse-sc": ["The rest of the single-cell suite", ["bixverse-methods", "bixverse-sc-data"]],
   "bixverse-gpu": ["GPU linear algebra and bulk methods via cubecl", ["bixverse-methods"]],
-  "bixverse-sc-data": ["The single cell data layer", ["bixverse-sparse"]],
+  "bixverse-sc-data": ["The single-cell data layer", ["bixverse-sparse"]],
   "bixverse-methods": ["Enrichment, graph, methods, ontology", ["bixverse-core"]],
   "bixverse-core": ["Linear algebra, statistics, SIMD, k-means, Gaussian processes", ["bixverse-sparse"]],
   "bixverse-sparse": ["The compressed sparse structures and their byte serialisation", []],
@@ -65,8 +65,8 @@ export const ecosystem = [
   {
     title: "Rust and Python",
     rows: [
-      row("bixverse-rs", "Statistics, enrichment, graphs and a single cell suite", [cr("bixverse-rs"), py("bixverse"), ["PyPI, GPU wheel", "https://pypi.org/project/bixverse-gpu"]]),
-      row("scbix", "Single cell methods for AnnData, scanpy style", [py("scbix")]),
+      row("bixverse-rs", "Statistics, enrichment, graphs and a single-cell suite", [cr("bixverse-rs"), py("bixverse"), ["PyPI, GPU wheel", "https://pypi.org/project/bixverse-gpu"]]),
+      row("scbix", "Single-cell methods for AnnData, scanpy style", [py("scbix")]),
       row("ann-search-rs", "Approximate nearest neighbour search", [cr("ann-search-rs"), py("ann-search")]),
       row("manifolds-rs", "Dimensionality reduction: UMAP, t‑SNE, PHATE", [cr("manifolds-rs"), py("manifolds-rs")]),
       row("edge-rs", "edgeR, limma-voom and NEBULA", [cr("edge-rs"), py("edge-rs")]),
@@ -102,17 +102,28 @@ export const ecosystem = [
   },
 ];
 
-// The full pipeline: src/data/pipeline.py, cut at its "# %%" lines, with what each step printed for 10x PBMC 10k v3
-// (bixverse 0.6.1, 2026-12-23). Rerun the script and update these lines together.
+// The "Start here" cards on /packages/, single cell first: [question, project in `ecosystem`, one line, command].
+export const start: [string, string, string, string][] = [
+  ["Rust methods on AnnData?", "scbix", "scbix: single-cell methods, scanpy style.", 'uv pip install "scbix[all]"'],
+  ["Out of core, on the GPU?", "bixverse-rs", "bixverse with the bixverse-gpu wheel: GPU steps for the out-of-core engine.", 'uv pip install "bixverse[gpu]"'],
+  ["Just a fast UMAP?", "manifolds-rs", "manifolds-rs: UMAP, t‑SNE and PHATE.", "uv pip install manifolds-rs"],
+  ["Working in R?", "bixverse", "bixverse: single cell, GSEA, bulk DGE and networks.", installs[1].cmd],
+  ["Nearest neighbours?", "ann-search-rs", "ann-search-rs: approximate search.", "uv pip install ann-search"],
+  ["Differential expression?", "edge-rs", "edge-rs: edgeR, limma-voom and NEBULA.", "uv pip install edge-rs"],
+];
+
+// The full pipeline: src/data/pipeline.py, cut at its "# %%" lines, with a note per step on what to change for other data.
+// `code` in backticks. Defaults and arguments read from the bixverse 0.6.1 wheel; the script ran on 2026-12-23.
+export const stepsRun = "PBMC 10k v3 with bixverse 0.6.1";
 export const steps: Record<string, string> = {
-  "Load": "11,643 cells and 17,527 genes pass the default filters.",
-  "Quality control": "1,061 cells removed.",
-  "Doublets": "875 doublets removed by scDblFinder.",
-  "Features, PCA and neighbours": "2,000 genes, 30 components.",
-  "Clusters and UMAP": "20 clusters.",
-  "Marker genes": "Every cluster against the rest, into markers.csv.",
-  "Cell types": "8 cell types, scored with ScType.",
-  "Save": "9,707 annotated cells in pbmc10k.h5ad, ready for Scanpy.",
+  "Load": "Cells under 250 counts or 100 genes are never stored. For cells low in RNA, set lower limits with `bv.params.MinQualityParams`.",
+  "Quality control": "Drops cells beyond 3 MADs, so the cut-offs follow your data. Set `groups=` for several samples and `mt-` for mouse.",
+  "Doublets": "Removes cells that look like simulated pairs of your own. With several 10x lanes, run each alone with `group_by=`.",
+  "Features, PCA and neighbours": "If cells group by batch, run `bv.integrate.harmony` after the PCA and build the neighbours with `embd_to_use=\"harmony\"`.",
+  "Clusters and UMAP": "Raise `res` for more clusters, lower it for fewer. The UMAP reuses the same neighbours, for viewing only.",
+  "Marker genes": "Wilcoxon, each cluster against the rest, for genes that go up. To compare conditions, use `bv.de.pseudobulk_dge`.",
+  "Cell types": "ScType names each cluster from the genes in `known`. Use markers for your tissue; weak matches come back as Unknown.",
+  "Save": "Reopen `pbmc10k` with `bv.io.load_existing`. For Scanpy, the h5ad has log-normalised `X` and raw `layers[\"counts\"]`.",
 };
 
 // ann-search-rs docs/benchmarks_single_cell.md at this commit. Rows in the source's order; null is the source's "n/a".
@@ -189,8 +200,8 @@ export const benchTopics: {
   },
   {
     id: "gpu-steps", hw: "gpu", head: "Step by step",
-    line: "The steps that run on the GPU, 1M simulated cells.",
-    notes: "Same runs as above. t-SNE is the FFT version; the default Barnes-Hut optimiser runs on the CPU in every row. Fast clustering is Leiden on k-means centroids, with the k-means on the GPU.",
+    line: "The steps that run on the GPU, 1M simulated cells. t-SNE is the FFT version.",
+    notes: "Same runs as above. The default Barnes-Hut t-SNE optimiser runs on the CPU in every row. Fast clustering is Leiden on k-means centroids, with the k-means on the GPU.",
     ...scb, file: "docs/results_1m.md",
     groups: [
       { name: "t-SNE", bars: [["CPU", "104.6", true], ["GPU, wgpu", "25.7", false], ["GPU, MLX", "25.6", false]] },
@@ -218,7 +229,7 @@ export const toolTopics: (Omit<(typeof benchTopics)[number], "hw"> & { docs: [pa
   {
     id: "sanity", head: "Sanity",
     line: "Normalisation, beside the reference Sanity binary v2.0.0. Simulated counts, the whole process.",
-    notes: "Apple M1 Max, 10 cores, 64 GB. sanity-sc-rs v0.3.0, timed 2026-09-30; the reference timed 2026-09-24 on the same machine. Outputs agree to the precision written. The source treats single timings as good to 10 to 20%. Peak memory at the larger size is 1079 MB against 937 MB.",
+    notes: "Apple M1 Max, 10 cores, 64 GB. sanity-sc-rs v0.3.0, timed 2026-09-30; the reference timed 2026-09-24 on the same machine. Outputs agree to the precision written. The source treats single timings as good to 10 to 20%. Peak memory at the larger size is 1079 MB for bixverse and 937 MB for the reference.",
     repo: "sanity-sc-rs", sha: "e286053d1ea0e3910279ed5053af76a3fbf23472", file: "docs/BENCHMARKS.md", docs: [docs.python + "vignettes/bonsai/", "Sanity and Bonsai"],
     groups: [
       { name: "20,000 cells, 1,998 genes, 8 threads", bars: [["bixverse", "22.3", false], ["Sanity", "415.1", true]] },
@@ -322,232 +333,6 @@ export const benchSourceLabel = (t: Src) => `${t.repo}, ${t.file}${t.sha === "ma
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 export const hl = (s: string) =>
-  esc(s).replace(/("[^"]*")|\b(import|as|use)\b|\b(\d+(?:\.\d+)?)\b/g, (m, str, kw) =>
+  esc(s).replace(/("[^"]*")|\b(import|from|as|use|if|not|for|in)\b|\b(\d+(?:\.\d+)?)\b/g, (m, str, kw) =>
     `<span class="tok-${str ? "s" : kw ? "k" : "n"}">${m}</span>`,
   );
-
-// The methods catalogue, harmonised from the organisation's docs and checked against them.
-// Item: [name, what it does, where (R, Py, Rs), Rust crate].
-// R = the bixverse R package and the organisation's R wrappers (annsearchR, manifoldsR, genewalkR, bixverse.gpu).
-// Py = the bixverse wheel and the organisation's separate wheels. Rs = the crate named in the row.
-// A named external method is described as the docs describe it. Infrastructure (stores, file formats) is not counted.
-const pyApi = (slug: string) => `https://bixverse.github.io/bixverse-rs/api/${slug}/`;
-const rRef = "https://gregorlueg.github.io/bixverse/reference/index.html";
-const repo = (r: string) => `https://github.com/bixverse/${r}`;
-type Item = [name: string, what: string, where: string, crate: string, sub?: string];
-// Topics follow the order of a single cell analysis, then bulk, networks and statistics. One topic is one idea:
-// neighbour search is not clustering, a linear factor model is not a 2D embedding, enrichment is not scoring.
-// The fifth field names a sub-group inside a topic, taken from the project's own docs where they group things.
-export const catalogue: { id: string; topic: string; doc: string; docLabel: string; head: string[]; items: Item[] }[] = [
-  { id: "qc", topic: "Quality control and ambient RNA", doc: pyApi("qc"), docLabel: "bv.qc API", head: ["CellSweep", "Cell QC"], items: [
-    ["Cell QC", "Gene set proportions, MAD outlier calls and fixed thresholds.", "R Py Rs", "bixverse-sc"],
-    ["Empty droplet calls", "Calls empty droplets from library sizes, by cutoff, expected cells or the knee.", "Py Rs", "bixverse-sc"],
-    ["CellSweep", "Ambient RNA removal, after the CellSweep method.", "R Py Rs", "bixverse-sc"],
-  ] },
-  { id: "doublets", topic: "Doublet detection", doc: pyApi("doublets"), docLabel: "bv.doublets API", head: ["scDblFinder", "Scrublet"], items: [
-    ["scDblFinder", "A Rust implementation of the scDblFinder method, with a lightGBM classifier in place of xgboost.", "R Py Rs", "bixverse-sc"],
-    ["Scrublet", "Scores each cell by the simulated doublets among its neighbours, with an Otsu threshold. GPU path available.", "R Py Rs", "bixverse-sc"],
-    ["Boosted doublet detection", "Repeated clustering of real and simulated cells, with a vote per cell.", "R Py Rs", "bixverse-sc"],
-    ["cxds", "Co-expression doublet score: a feature of scDblFinder, with its scores returned separately.", "Py Rs", "bixverse-sc"],
-  ] },
-  { id: "pp", topic: "Normalisation and feature selection", doc: pyApi("pp"), docLabel: "bv.pp API", head: ["scTransform v2", "Sanity"], items: [
-    ["scTransform v2", "Per-sample fits, covariate regression and corrected counts.", "R Py Rs", "bixverse-sc", "Normalisation"],
-    ["Analytic Pearson residuals", "Residuals computed in closed form.", "R Py Rs", "bixverse-sc", "Normalisation"],
-    ["Sanity", "Bayesian normalisation with error bars, on CPU or GPU. It feeds Bonsai.", "Py Rs", "sanity-sc-rs", "Normalisation"],
-    ["DSB and CLR", "Normalisation for antibody counts.", "R Py Rs", "bixverse-sc", "Normalisation"],
-    ["Highly variable genes", "vst, mean-variance bins, scran-style and residual variance, with a batch-aware mode.", "R Py Rs", "bixverse-sc", "Feature selection"],
-  ] },
-  { id: "smooth", topic: "Imputation and smoothing", doc: pyApi("pp"), docLabel: "bv.pp API", head: ["MAGIC"], items: [
-    ["MAGIC", "Diffusion smoothing of a gene subset, for visualisation and trends.", "R Py Rs", "bixverse-sc"],
-    ["kNN score smoothing", "Smooths any per-cell score over the neighbour graph.", "Py Rs", "bixverse-sc"],
-  ] },
-  { id: "factor", topic: "Matrix factorisation", doc: pyApi("nmf"), docLabel: "bv.nmf API", head: ["PCA", "NMF"], items: [
-    ["PCA", "On highly variable genes or on Pearson and scTransform residuals, with a sparse GPU path.", "R Py Rs", "bixverse-sc"],
-    ["Probabilistic and Bayesian PCA", "PCA that tolerates missing values.", "R Rs", "bixverse-core"],
-    ["Contrastive PCA", "Finds variation enriched in one data set against a background.", "R", ""],
-    ["NMF", "HALS on dense or sparse data, with stabilised and consensus runs and a k sweep.", "R Py Rs", "bixverse-methods"],
-    ["ICA", "fastICA with a stabilised variant.", "R Rs", "bixverse-methods"],
-    ["LDA", "Topic models by variational Bayes.", "R Rs", "bixverse-methods"],
-    ["Sparse multiple CCA", "Shared structure across several data sets.", "Rs", "bixverse-methods"],
-    ["DGRDL", "Dual graph regularised dictionary learning.", "R Rs", "bixverse-methods"],
-  ] },
-  { id: "embed", topic: "Nonlinear embeddings", doc: pyApi("embed"), docLabel: "bv.embed API", head: ["UMAP", "t-SNE", "PHATE"], items: [
-    ["UMAP", "Several optimisers, ibUMAP among them. GPU optimisers run in f32; MLX is experimental.", "R Py Rs", "manifolds-rs"],
-    ["densMAP", "UMAP that keeps local density.", "R Py Rs", "manifolds-rs"],
-    ["Parametric UMAP", "UMAP with a trained network. Crate feature, and experimental in bixverse.gpu.", "R Rs", "manifolds-rs"],
-    ["t-SNE", "Barnes-Hut and FFT-accelerated variants.", "R Py Rs", "manifolds-rs"],
-    ["den-SNE", "t-SNE that keeps local density.", "R Py Rs", "manifolds-rs"],
-    ["PHATE", "Diffusion-based embedding for continuous structure.", "R Py Rs", "manifolds-rs"],
-    ["PaCMAP", "Pair-based embedding that balances local and global structure.", "R Py Rs", "manifolds-rs"],
-    ["LocalMAP", "PaCMAP variant that sharpens local structure.", "R Py Rs", "manifolds-rs"],
-    ["DREAMS", "Embedding.", "R Py Rs", "manifolds-rs"],
-    ["NCVis", "Noise-contrastive embedding.", "R Py Rs", "manifolds-rs"],
-    ["ForceAtlas2", "Force-directed layout of the neighbour graph.", "R Py Rs", "manifolds-rs"],
-    ["Diffusion maps", "Multiscale diffusion space, also used by the trajectory methods.", "R Py Rs", "manifolds-rs"],
-  ] },
-  // Sub-groups as annsearchR lists its indices (exact, trees, partitions, graphs), then the quantised, binary and GPU families of the crate.
-  { id: "neighbours", topic: "Nearest neighbour search", doc: repo("ann-search-rs"), docLabel: "ann-search-rs repository", head: ["HNSW", "NN-Descent", "PiPNN"], items: [
-    ["Exhaustive kNN", "Exact search through matrix multiplication. The baseline.", "R Py Rs", "ann-search-rs", "Exact"],
-    ["KmKnn", "Exact search over a k-means partition.", "R Py Rs", "ann-search-rs", "Exact"],
-    ["Annoy", "Random projection trees.", "R Py Rs", "ann-search-rs", "Trees"],
-    ["kd forest", "A forest of k-d trees.", "R Py Rs", "ann-search-rs", "Trees"],
-    ["BallTree", "Ball tree index.", "R Py Rs", "ann-search-rs", "Trees"],
-    ["IVF", "Inverted file index, with cells trained by e-means by default.", "R Py Rs", "ann-search-rs", "Partitions"],
-    ["SOAR", "Clustered index in the IVF family.", "R Py Rs", "ann-search-rs", "Partitions"],
-    ["LSH", "Locality-sensitive hashing.", "R Py Rs", "ann-search-rs", "Partitions"],
-    ["HNSW", "Hierarchical navigable small world graph.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["NN-Descent", "Graph index. It can also return the neighbour graph alone, with no index kept.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["PiPNN", "Graph built with no beam search: one matrix product per overlapping leaf, then pruning.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["Vamana", "Graph index.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["NSG", "Navigating spread-out graph, which can be built from a GPU neighbour graph.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["RNN-Descent", "Graph index.", "R Py Rs", "ann-search-rs", "Graphs"],
-    ["SQ8 and BF16", "8-bit scalar quantisation for exhaustive, IVF and HNSW, and 16-bit float storage. Cargo feature quantised.", "Py Rs", "ann-search-rs", "Quantised"],
-    ["ZoomSQ8", "SQ8 for low-dimensional embeddings such as PCA, on IVF and HNSW. Experimental.", "Py Rs", "ann-search-rs", "Quantised"],
-    ["PQ and OPQ", "Product quantisation, plain and optimised, with SOAR variants.", "Py Rs", "ann-search-rs", "Quantised"],
-    ["SAQ", "Segment-wise bit allocation after a PCA rotation.", "Rs", "ann-search-rs", "Quantised"],
-    ["Quantised graph", "A graph index that spends its bits on locality.", "Py Rs", "ann-search-rs", "Quantised"],
-    ["RaBitQ", "Binary quantisation for exhaustive, IVF and HNSW. The wheel binds the HNSW variant.", "Py Rs", "ann-search-rs", "Binary"],
-    ["Bitwise hashing", "Binary codes by SimHash, PCA hashing or sign.", "Rs", "ann-search-rs", "Binary"],
-    ["TurboQuant", "Binary index.", "Rs", "ann-search-rs", "Binary"],
-    ["GPU exhaustive and IVF", "Both on wgpu, in f32. MLX is experimental, Apple Silicon only.", "Py Rs", "ann-search-rs", "GPU"],
-    ["CAGRA-style graph", "NN-Descent on the device, pruned to a CAGRA graph and beam-searched. Experimental on MLX and in bixverse.gpu.", "R Py Rs", "ann-search-rs", "GPU"],
-    ["GPU neighbour graph", "NN-Descent on the device, data in and graph out, with a clustered variant for larger sets.", "Py Rs", "ann-search-rs", "GPU"],
-  ] },
-  { id: "cluster", topic: "Clustering and community detection", doc: pyApi("graph"), docLabel: "bv.graph API", head: ["Leiden and Louvain", "EVoC", "MILK"], items: [
-    ["Leiden and Louvain", "Community detection on the neighbour graph, one engine for both.", "R Py Rs", "bixverse-methods", "Communities on a graph"],
-    ["WalkTrap", "Random-walk communities; SuperCell uses it in R and Python.", "Rs", "bixverse-methods", "Communities on a graph"],
-    ["Fast clustering", "k-means coarsening, then graph clustering on the centroids, for very large data.", "R Py Rs", "bixverse-sc", "Communities on a graph"],
-    ["Spectral clustering", "Clustering from the graph Laplacian.", "Rs", "bixverse-methods", "Communities on a graph"],
-    ["k-means", "Lloyd, e-means and mini-batch variants.", "R Rs", "bixverse-core", "Vectors"],
-    ["Hierarchical clustering", "Ward, complete, average and weighted linkage.", "Rs", "bixverse-core", "Vectors"],
-    ["EVoC", "Density-based clustering of embedding vectors, returning the most stable granularities.", "R Py Rs", "evoc-rs", "Vectors"],
-    ["MILK", "Recursive radius-cover clustering into a tree: one pass gives every resolution.", "Py Rs", "milk-rs", "Vectors"],
-  ] },
-  { id: "integrate", topic: "Integration", doc: pyApi("integrate"), docLabel: "bv.integrate API", head: ["Harmony v2", "fastMNN", "scVI"], items: [
-    ["Harmony v2", "Built for large data. GPU and MLX take one batch covariate; MLX is experimental.", "R Py Rs", "bixverse-sc", "Batch correction"],
-    ["Harmony v1", "The original algorithm, kept to reproduce earlier results.", "R Py Rs", "bixverse-sc", "Batch correction"],
-    ["fastMNN", "Mutual nearest neighbour correction.", "R Py Rs", "bixverse-sc", "Batch correction"],
-    ["BBKNN", "Batch-balanced neighbour graph.", "R Py Rs", "bixverse-sc", "Batch correction"],
-    ["Seurat CCA and rPCA anchors", "Anchor-based integration after Seurat v3.", "R Py Rs", "bixverse-sc", "Batch correction"],
-    ["scVI", "A compact scVI that trains straight from the store, on torch, MLX or JAX.", "Py", "", "Batch correction"],
-    ["rLSI", "Reciprocal LSI integration for ATAC.", "R Py Rs", "bixverse-atac", "Batch correction"],
-    ["WNN", "Weighted nearest neighbours that fuse two modalities.", "R Py Rs", "bixverse-sc", "Across modalities"],
-    ["Integration metrics", "kBET, iLISI and cLISI, silhouette, PC regression and graph connectivity.", "R Py Rs", "bixverse-sc", "Metrics"],
-  ] },
-  { id: "annotate", topic: "Annotation", doc: pyApi("annotate"), docLabel: "bv.annotate API", head: ["Symphony", "ScType"], items: [
-    ["ScType", "Marker-based cell type scoring.", "R Py Rs", "bixverse-sc"],
-    ["Symphony", "Builds a reference and maps query cells onto it.", "R Py Rs", "bixverse-sc"],
-    ["Seurat label transfer", "Transfers labels through anchors.", "R Py Rs", "bixverse-sc"],
-  ] },
-  { id: "de", topic: "Differential expression", doc: pyApi("de"), docLabel: "bv.de API", head: ["NEBULA", "edgeR quasi-likelihood", "limma-voom"], items: [
-    ["Marker detection", "Wilcoxon with AUROC, and logistic regression.", "R Py Rs", "bixverse-sc", "Single cell"],
-    ["Specific markers", "Markers summarised across pairwise comparisons, scran style.", "Py Rs", "bixverse-sc", "Single cell"],
-    ["NEBULA", "Negative binomial mixed model, LN and HL. The GPU path helps forced NEBULA-HL.", "R Py Rs", "edge-rs", "Single cell"],
-    ["Pseudobulk edgeR", "Quasi-likelihood tests on pseudobulk counts.", "R Py Rs", "bixverse-sc", "Single cell"],
-    ["MiloDE", "Differential expression within neighbourhoods.", "Py Rs", "bixverse-sc", "Single cell"],
-    ["edgeR quasi-likelihood", "The full chain for bulk data, with TREAT thresholds in Rust.", "R Py Rs", "edge-rs", "Bulk"],
-    ["edgeR exact test and LRT", "The classic edgeR tests.", "Py Rs", "edge-rs", "Bulk"],
-    ["TMM and filterByExpr", "edgeR normalisation and expression filtering.", "Py Rs", "edge-rs", "Bulk"],
-    ["limma-voom", "Linear models with precision weights and empirical Bayes moderation.", "R Py Rs", "edge-rs", "Bulk"],
-    ["limma-trend", "The trend recipe for log counts.", "Py Rs", "edge-rs", "Bulk"],
-    ["diffSplice", "Differential exon usage.", "Py Rs", "edge-rs", "Bulk"],
-  ] },
-  { id: "da", topic: "Differential abundance", doc: pyApi("de"), docLabel: "bv.de API", head: ["miloR", "MELD"], items: [
-    ["miloR", "Differential abundance on neighbourhoods, with neighbourhood groups.", "R Py Rs", "bixverse-sc"],
-    ["MELD", "Sample-associated density over the cell graph.", "R Py Rs", "bixverse-sc"],
-    ["Proportion testing", "edgeR’s quasi-binomial test for cell type proportions.", "Py Rs", "bixverse-sc"],
-  ] },
-  { id: "enrichment", topic: "Gene set enrichment", doc: rRef, docLabel: "R reference", head: ["GSEA", "GSVA and ssGSEA"], items: [
-    ["GSEA", "fgsea simple and multi-level, plus the traditional test.", "R Rs", "bixverse-methods"],
-    ["blitzGSEA", "GSEA with a gamma-approximated null.", "R Rs", "bixverse-methods"],
-    ["GSVA and ssGSEA", "Per-sample gene set scores.", "R Rs", "bixverse-methods"],
-    ["singscore and mitch", "Rank-based scoring and multi-contrast enrichment.", "R Rs", "bixverse-methods"],
-    ["Over-representation", "Hypergeometric tests.", "R Rs", "bixverse-methods"],
-    ["GO elimination", "Enrichment that respects the ontology graph, by hypergeometric test or fgsea.", "R Rs", "bixverse-methods"],
-  ] },
-  { id: "scores", topic: "Signature scores", doc: pyApi("pathways"), docLabel: "bv.pathways API", head: ["AUCell", "UCell"], items: [
-    ["AUCell", "Rank-based set scores per cell, signed sets included.", "R Py Rs", "bixverse-sc"],
-    ["UCell", "Mann-Whitney set scores on within-cell ranks.", "Py Rs", "bixverse-sc"],
-    ["Module scores", "Scores against matched control genes.", "R Py Rs", "bixverse-sc"],
-    ["VISION", "Signature scores with local autocorrelation.", "R Py Rs", "bixverse-sc"],
-    ["ULM and MLM", "Activity scores as in decoupler.", "R Py Rs", "bixverse-methods"],
-  ] },
-  { id: "regulons", topic: "Regulons", doc: pyApi("pathways"), docLabel: "bv.pathways API", head: ["SCENIC", "cisTarget"], items: [
-    ["SCENIC", "Regulatory network inference, cisTarget pruning and regulon binarisation. ExtraTrees and RandomForest also on the GPU.", "R Py Rs", "bixverse-sc"],
-    ["cisTarget", "Motif enrichment for gene sets.", "R Py Rs", "bixverse-methods"],
-  ] },
-  { id: "modules", topic: "Co-expression modules", doc: pyApi("pathways"), docLabel: "bv.pathways API", head: ["Hotspot", "CoReMo"], items: [
-    ["Hotspot", "Finds gene modules from autocorrelation on the cell graph.", "R Py Rs", "bixverse-sc"],
-    ["CoReMo", "Co-expression modules for bulk data.", "R Rs", "bixverse-methods"],
-    ["Differential correlation", "Modules from correlation changes between conditions.", "R Rs", "bixverse-methods"],
-    ["Topological overlap", "TOM for co-expression networks.", "R Rs", "bixverse-methods"],
-  ] },
-  { id: "metacells", topic: "Meta cells", doc: pyApi("metacells"), docLabel: "bv.metacells API", head: ["SEACells", "MetaCells2", "SuperCell"], items: [
-    ["SEACells", "Kernel archetypal analysis with fused kernels and bounded memory. GPU for the Frank-Wolfe solves; partial, experimental MLX.", "R Py Rs", "bixverse-sc"],
-    ["MetaCells2", "A port of the metacells divide-and-conquer algorithm, working on raw counts.", "R Py Rs", "bixverse-sc"],
-    ["SuperCell", "WalkTrap on the neighbour graph at a chosen graining factor.", "R Py Rs", "bixverse-sc"],
-    ["hdWGCNA-style meta cells", "Bootstrapped neighbour aggregates for co-expression work.", "R Py Rs", "bixverse-sc"],
-    ["Quality metrics", "Purity, density, compactness and separation.", "R Py Rs", "bixverse-sc"],
-  ] },
-  { id: "traj", topic: "Trajectories and trees", doc: pyApi("traj"), docLabel: "bv.traj API", head: ["Palantir", "PAGA", "Bonsai"], items: [
-    ["Palantir", "Pseudotime and fate probabilities from a diffusion space.", "R Py Rs", "bixverse-sc", "Trajectories"],
-    ["PAGA", "Graph abstraction between clusters.", "R Py Rs", "bixverse-sc", "Trajectories"],
-    ["Gene trends", "Smoothed expression along each branch.", "R Py Rs", "bixverse-sc", "Trajectories"],
-    ["scSLIDE", "Sample-level embeddings and trajectories.", "Py Rs", "bixverse-sc", "Trajectories"],
-    ["Bonsai", "Cell trees built from Sanity posteriors.", "R Py Rs", "bonsai-rs", "Trees"],
-  ] },
-  { id: "lr", topic: "Cell communication", doc: pyApi("lr"), docLabel: "bv.lr API", head: ["CellPhoneDB", "DIALOGUE"], items: [
-    ["CellPhoneDB", "Permutation statistics for ligand-receptor pairs.", "R Py Rs", "bixverse-sc"],
-    ["NicheNet-style ligand activity", "Ligand-target influence and ligand activity.", "R Py Rs", "bixverse-sc"],
-    ["Interaction prioritisation", "Ranks interactions across the evidence.", "R Py Rs", "bixverse-sc"],
-    ["DIALOGUE", "Multicellular programmes shared across cell types.", "R Py Rs", "bixverse-sc"],
-  ] },
-  { id: "atac", topic: "Chromatin accessibility", doc: pyApi("atac"), docLabel: "bv.atac API", head: ["MACS3 peak calling", "AMULET"], items: [
-    ["Fragment ingest and QC", "Peak or tile counting, TSS enrichment and nucleosome signal.", "R Py Rs", "bixverse-atac"],
-    ["AMULET", "Multiplet detection from fragment overlaps.", "R Py Rs", "bixverse-atac"],
-    ["MACS3 peak calling", "A port of MACS3 callpeak in no-model mode without control, matching MACS3 3.1.0 on peak coordinates and summits.", "R Py Rs", "bixverse-atac"],
-    ["TF-IDF and LSI", "Normalisation and reduction for accessibility data, with projection of new cells.", "R Py Rs", "bixverse-atac"],
-    ["Gene activity", "Gene scores and peak to gene links.", "R Py Rs", "bixverse-atac"],
-    ["Differential accessibility", "Peak-level testing.", "R Py Rs", "bixverse-atac"],
-  ] },
-  { id: "cnv", topic: "Copy number", doc: pyApi("cnv"), docLabel: "bv.cnv API", head: ["Expression CNV"], items: [
-    ["Expression CNV", "Copy number from expression, along numbat’s expression path.", "Py Rs", "cnv-sc-rs"],
-  ] },
-  { id: "networks", topic: "Networks and ontologies", doc: rRef, docLabel: "R reference", head: ["Personalised PageRank", "Similarity network fusion"], items: [
-    ["Personalised PageRank", "Network diffusion, with tied and constrained variants.", "R Rs", "bixverse-methods", "Networks"],
-    ["Similarity network fusion", "Fuses sample networks from several data types.", "R Rs", "bixverse-methods", "Networks"],
-    ["Reciprocal best hits", "Matches modules or genes across data sets.", "R Rs", "bixverse-methods", "Networks"],
-    ["Label propagation", "Spreads labels over a kNN graph.", "R Rs", "bixverse-methods", "Networks"],
-    ["Shortest paths and spanning forests", "Dijkstra and Kruskal.", "Rs", "bixverse-methods", "Networks"],
-    ["Semantic similarity", "Wang, Resnik and Lin measures between ontology terms.", "R Rs", "bixverse-methods", "Ontologies"],
-  ] },
-  { id: "graph-embed", topic: "Graph embeddings", doc: repo("node2vec-rs"), docLabel: "node2vec-rs repository", head: ["node2vec", "GeneWalk"], items: [
-    ["node2vec", "Graph embeddings with a CPU and a Burn backend.", "R Py Rs", "node2vec-rs"],
-    ["metapath2vec", "Embeddings for typed graphs, with metapath2vec++.", "R Rs", "node2vec-rs"],
-    ["GeneWalk", "Gene function in context from network embeddings, with embedding drift between conditions.", "R", ""],
-  ] },
-  { id: "stats", topic: "Statistics and simulation", doc: "https://docs.rs/bixverse-rs", docLabel: "docs.rs", head: ["Linear mixed models", "E-distance"], items: [
-    ["Correlation and covariance", "Pairwise, dense or sparse.", "Rs", "bixverse-core", "Statistics"],
-    ["Mutual information", "With entropy estimates.", "Rs", "bixverse-core", "Statistics"],
-    ["Linear mixed models", "REML with Satterthwaite degrees of freedom.", "Rs", "bixverse-core", "Statistics"],
-    ["E-distance", "Perturbation distances with a permutation test.", "Rs", "bixverse-core", "Statistics"],
-    ["LOESS and Gaussian processes", "Smoothing, with landmark GP regression.", "Rs", "bixverse-core", "Statistics"],
-    ["PLS regression", "Using the fast kernel algorithm, as R’s pls::kernelpls.fit does.", "Rs", "bixverse-core", "Statistics"],
-    ["Effect sizes", "Hedges’ g, with ANOVA and MANOVA.", "R Rs", "bixverse-core", "Statistics"],
-    ["Splat simulation", "A streaming port of Splatter’s Splat simulator for single cell counts.", "Rs", "splatter-sc", "Simulation"],
-    ["Synthetic bulk data", "Bulk RNA-seq counts with planted co-expression modules.", "Rs", "bixverse-core", "Simulation"],
-  ] },
-];
-// topic ids from earlier versions of the page, kept so old links still open the right group
-export const oldIds: Record<string, string> = { graph: "neighbours", pathways: "enrichment", nmf: "factor" };
-export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const all = catalogue.flatMap((g) => g.items);
-const has = (k: string) => all.filter((i) => i[2].split(" ").includes(k)).length;
-// every count the site prints comes from here
-export const counts = { all: all.length, R: has("R"), Py: has("Py"), Rs: has("Rs"), topics: catalogue.length };
-// a self-check: topic and method anchors must be unique, and every headline name must exist in its topic
-{
-  const ids = [...catalogue.map((g) => g.id), ...all.map((i) => slug(i[0]))];
-  for (const g of catalogue) for (const h of g.head) if (!g.items.some((i) => i[0] === h)) throw new Error("headline name not in topic: " + h);
-  if (new Set(ids).size !== ids.length) throw new Error("duplicate method anchor: " + ids.filter((x, n) => ids.indexOf(x) !== n));
-}

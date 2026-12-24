@@ -3,6 +3,6 @@ interface Props { id: string; cmd: string; what: string }
 const { id, cmd, what } = Astro.props;
 ---
 <div class="cmd">
-  <pre tabindex="0"><code id={id}>{cmd.split(/(--\S+)/).map((t) => (t.startsWith("--") ? <span class="flag">{t}</span> : t))}</code></pre>
+  <pre tabindex="0"><code id={id}>{cmd.split(/(--\S+|\w+(?:-\w+)+)/).map((t, i) => (i % 2 ? <span class="flag">{t}</span> : t))}</code></pre>
   <button class="copy js-only" type="button" data-copy={id}><span data-copy-label aria-live="polite">Copy</span><span class="sr"> {what}</span></button>
 </div>
