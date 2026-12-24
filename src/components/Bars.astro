@@ -1,0 +1,19 @@
+---
+// One group of bars per heading, on that group's own scale; the value sits at the end of its bar, the peak memory after it.
+interface Props { groups: { name: string; bars: [string, string, boolean, string?][] }[] }
+const { groups } = Astro.props;
+const num = (v: string) => Number(v.replace(/,/g, ""));
+---
+<ul class:list={["duels", groups.some((g) => g.bars.some((b) => b[3])) && "with-peak"]}>
+  {groups.map((g) => {
+    const longest = Math.max(...g.bars.map((b) => num(b[1])));
+    return (
+      <li>
+        <h3 style={`grid-row: 1 / span ${g.bars.length}`}>{g.name}</h3>
+        {g.bars.map(([label, v, other, peak]) => (
+          <p class:list={["duel", !other && "own"]}><span class="who">{label}</span><span class="track"><span class="bar" style={`--w: ${(num(v) / longest).toFixed(4)}`}></span><span class="secs">{v} s</span>{peak && <span class="peak">{peak} GB</span>}</span></p>
+        ))}
+      </li>
+    );
+  })}
+</ul>

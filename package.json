@@ -1,0 +1,14 @@
+{
+  "name": "bixverse-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "ascii.rest": "0.4.0",
+    "astro": "7.5.2"
+  }
+}

@@ -1,0 +1,37 @@
+---
+import Base from "../../layouts/Base.astro";
+import Bars from "../../components/Bars.astro";
+import { toolTopics, benchSource, benchSourceLabel } from "../../data/site";
+---
+
+<Base title="bixverse against the original tools" description="Sanity, Bonsai, MILK, Palantir, copy number and NEBULA in bixverse, each timed beside the original implementation, with sources.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Original tools</h1>
+      <p class="lede">The same methods, rewritten in Rust and kept together in bixverse.</p>
+      <nav class="jump bench-jump" aria-label="Tools">
+        {toolTopics.map((t) => <a href={`#${t.id}`}>{t.head}</a>)}
+        <a href="/benchmarks/#self-knn">Neighbour search</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hw-side">
+    {toolTopics.map((t) => (
+      <section class="bench" id={t.id} aria-labelledby={`h-${t.id}`}>
+        <div class="wrap">
+          <div class="lead wide">
+            <h2 id={`h-${t.id}`}>{t.head}</h2>
+            <p>{t.line}</p>
+          </div>
+          <Bars groups={t.groups} />
+          <p class="table-foot">Docs: <a href={t.docs[0]}>{t.docs[1]}</a>. Source: <a href={benchSource(t)}>{benchSourceLabel(t)}</a></p>
+          <details class="fold">
+            <summary>Setup and caveats</summary>
+            <p>{t.notes.replace(/(\d) s\b/g, "$1\u00a0s")}</p>
+          </details>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,116 @@
+---
+import Base from "../layouts/Base.astro";
+import { catalogue, counts, slug, oldIds } from "../data/site";
+const langs = [["all", "All", counts.all], ["R", "R", counts.R], ["Py", "Python", counts.Py], ["Rs", "Rust", counts.Rs]] as const;
+// items of a topic in their sub-groups, in first-seen order; a topic without sub-groups is one unnamed group
+const subs = (g: (typeof catalogue)[number]) => [...new Set(g.items.map((i) => i[4] ?? ""))].map((s) => [s, g.items.filter((i) => (i[4] ?? "") === s)] as const);
+const n = (g: (typeof catalogue)[number], k: string) => (k === "all" ? g.items.length : g.items.filter((i) => i[2].split(" ").includes(k)).length);
+---
+
+<Base title="bixverse methods, by topic" description="The methods in the bixverse organisation by topic: doublet detection, batch correction, meta cells, embeddings, neighbour search, differential testing, gene sets and more, with where each one is available.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Methods</h1>
+    </div>
+  </header>
+
+  <section class="cat" aria-label="Catalogue" data-old={JSON.stringify(oldIds)}>
+    <div class="cat-bar">
+      <div class="wrap">
+        <label class="search js-only"><span class="sr">Search methods</span><input type="search" placeholder="Search" autocomplete="off" data-search /></label>
+        <fieldset class="chips">
+          <legend class="sr">Show methods available in</legend>
+          {langs.map(([v, l, c], i) => (
+            <label><input type="radio" name="lang" value={v} checked={i === 0} /><span>{l} <b>{c}</b></span></label>
+          ))}
+        </fieldset>
+        <output class="shown js-only" data-shown aria-live="polite"></output>
+        <button class="copy js-only" type="button" data-all aria-pressed="false">Open all</button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <p class="none" data-none hidden>No method matches. Try a shorter word.</p>
+      <div class="groups">
+        <p class="cols" aria-hidden="true"><span>Share of the topic in</span><span>R</span><span>Python</span><span>Rust</span></p>
+        {catalogue.map((g) => (
+          <details class="topic" id={g.id}>
+            <summary>
+              <h2>{g.topic}</h2>
+              {langs.map(([v]) => <span class="n" data-n={v}>{n(g, v)}</span>)}
+              <span class="mini" aria-hidden="true">{["R", "Py", "Rs"].map((k) => <i style={`--w: ${(n(g, k) / g.items.length).toFixed(3)}`}></i>)}</span>
+            </summary>
+            {subs(g).map(([sub, items]) => (
+              <div class="subgroup">
+                {sub && <h3>{sub}</h3>}
+                <ul class="rows">
+                  {items.map(([name, what, where, crate]) => {
+                    const w = where.split(" ");
+                    return (
+                      <li id={slug(name)} data-in={where}>
+                        <span class="name">{name}</span>
+                        <span class="what">{what}</span>
+                        <span class="avail">
+                          <span class:list={[!w.includes("R") && "off"]}>{w.includes("R") && "R"}</span>
+                          <span class:list={[!w.includes("Py") && "off"]}>{w.includes("Py") && "Python"}</span>
+                          <span class:list={["crate", !crate && "off"]}>{crate && <code>{crate}</code>}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            <p class="group-doc"><a class="more" href={g.doc}>{g.docLabel}</a></p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const cat = document.querySelector<HTMLElement>(".cat")!;
+    const groups = [...cat.querySelectorAll<HTMLDetailsElement>("details.topic")];
+    const rows = [...cat.querySelectorAll<HTMLElement>(".rows li")];
+    const search = cat.querySelector<HTMLInputElement>("[data-search]")!;
+    const shown = cat.querySelector<HTMLElement>("[data-shown]")!;
+    const none = cat.querySelector<HTMLElement>("[data-none]")!;
+    const all = cat.querySelector<HTMLButtonElement>("[data-all]")!;
+    const text = new Map(rows.map((li) => [li, li.textContent!.toLowerCase()]));
+    const update = () => {
+      const q = search.value.trim().toLowerCase();
+      const lang = cat.querySelector<HTMLInputElement>("input[name=lang]:checked")!.value;
+      let count = 0;
+      cat.classList.toggle("is-searching", q !== "");
+      for (const li of rows) {
+        li.hidden = q !== "" && !text.get(li)!.includes(q);
+        if (!li.hidden && (lang === "all" || li.dataset.in!.split(" ").includes(lang))) count++;
+      }
+      for (const g of groups) {
+        const hit = g.querySelector(".rows li:not([hidden])") !== null;
+        g.classList.toggle("is-empty", !hit);
+        if (q) g.open = hit;
+      }
+      shown.textContent = q || lang !== "all" ? `${count} of ${rows.length}` : "";
+      none.hidden = count > 0;
+    };
+    search.addEventListener("input", update);
+    cat.querySelectorAll("input[name=lang]").forEach((r) => r.addEventListener("change", update));
+    all.addEventListener("click", () => {
+      const open = all.getAttribute("aria-pressed") !== "true";
+      groups.forEach((g) => { g.open = open; });
+      all.setAttribute("aria-pressed", String(open));
+    });
+    // a link to a topic or a method opens the group that holds it
+    const reveal = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const el = id ? document.getElementById(JSON.parse(cat.dataset.old!)[id] ?? id) : null;
+      const g = el?.closest<HTMLDetailsElement>("details.topic");
+      if (!el || !g) return;
+      g.open = true;
+      el.scrollIntoView();
+    };
+    addEventListener("hashchange", reveal);
+    reveal();
+  </script>
+</Base>

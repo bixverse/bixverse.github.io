@@ -1,0 +1,137 @@
+---
+import Base from "../layouts/Base.astro";
+import Install from "../components/Install.astro";
+import Hw from "../components/Hw.astro";
+import DocCards from "../components/DocCards.astro";
+import Script from "../components/Script.astro";
+import Crab from "../components/Crab.astro";
+import { bench, benchSource, benchTopics, docs, ecosystem, toolTopics } from "../data/site";
+
+const tagline = `From 10x files to enrichment.`;
+// The six cards of each side: [title, topic id, group, our bar, the bar beside it, its page in the docs, what that page is]. Every
+// value is read from site.ts; "Peak memory" shows the peaks of its two bars.
+const sides = [
+  ["cpu", "1M simulated cells, 8 cores, 24 GB. brisc matches the whole run at twice the memory, and clusters faster.", [
+    ["Whole run", "end-to-end", 0, 0, 3, "vignettes/single_cell_big_data/", "Scaling to millions of cells"],
+    ["Peak memory", "end-to-end", 0, 0, 3, "vignettes/single_cell_io/", "Data in and out"],
+    ["Neighbour graph", "steps", 0, 0, 4, "vignettes/knn_searches/", "kNN searches"],
+    ["UMAP", "steps", 1, 0, 4, "vignettes/single_cell_visualisation/", "Plotting"],
+    ["Leiden clustering", "steps", 2, 2, 4, "vignettes/pbmc_single_cell/", "PBMC walkthrough"],
+    ["Marker genes", "steps", 3, 0, 3, "api/de/", "Differential expression"],
+  ]],
+  ["gpu", "bixverse on an M1 Max GPU against its own CPU run, 1M simulated cells.", [
+    ["t-SNE", "gpu-steps", 0, 1, 0, "api/gpu/embed/", "GPU embeddings"],
+    ["Neighbour graph", "gpu-steps", 1, 1, 0, "api/gpu/graph/", "GPU neighbours"],
+    ["UMAP", "gpu-steps", 2, 1, 0, "api/gpu/embed/", "GPU embeddings"],
+    ["Neighbour search, 2.9M real cells", "gpu-knn", 1, 1, 0, "vignettes/knn_searches/", "kNN searches"],
+    ["Harmony", "gpu-steps", 4, 1, 0, "api/gpu/integrate/", "GPU integration"],
+    ["Whole run", "gpu-run", 0, 1, 0, "api/gpu/", "The GPU wheel"],
+  ]],
+] as const;
+const num = (v: string) => Number(v.replace(/,/g, ""));
+const views = sides.map(([hw, line, picks]) => ({ hw, line, cards: picks.map(([title, id, g, a, b, page, doc]) => {
+  const t = benchTopics.find((t) => t.id === id)!, mem = title === "Peak memory";
+  const bars = [t.groups[g].bars[a], t.groups[g].bars[b]].map(([who, secs, , peak]) => [who.replace("GPU, wgpu", "GPU"), mem ? peak! : secs] as const);
+  const longest = Math.max(...bars.map((x) => num(x[1])));
+  return { t, title, page, doc, unit: mem ? "GB" : "s", rows: bars.map(([who, v]) => [who, v, num(v) / longest] as const) };
+}) }));
+// bixverse beside the original tools: [title, topic id, group, our bar, the original's bar]
+const tools = ([
+  ["Sanity, 20,000 cells", "sanity", 0, 0, 1],
+  ["Bonsai, 10,000 cells", "bonsai", 0, 0, 1],
+  ["MILK, 50,000 cells", "milk", 0, 1, 2],
+  ["Copy number, 50,000 cells", "copy-number", 0, 0, 1],
+  ["NEBULA, 20,000 cells", "nebula", 0, 0, 1],
+] as const).map(([title, id, g, a, b]) => {
+  const t = toolTopics.find((t) => t.id === id)!;
+  return { title, href: `/benchmarks/tools/#${id}`, page: t.docs[0], doc: t.docs[1], bars: [t.groups[g].bars[a], t.groups[g].bars[b]].map((x) => [x[0].split(",")[0], x[1]]) };
+});
+const ivf = (lib: string) => bench.find((r) => r[0] === "ivf" && r[1] === lib)![4]!.toFixed(1);
+tools.push({ title: "Neighbour search, 2.9M cells", href: "/benchmarks/#self-knn", page: docs.python + "vignettes/knn_searches/", doc: "kNN searches", bars: [["bixverse", ivf("ann_search")], ["faiss", ivf("faiss")]] });
+const main = [
+  { name: "Python", what: "Single cell and bulk analysis on disk-backed data.", docs: docs.python, repo: "https://github.com/bixverse/bixverse-rs", links: [["PyPI", "https://pypi.org/project/bixverse"]] as [string, string][] },
+  { name: "R", what: "Single cell, GSEA, bulk DGE and networks.", docs: docs.r, repo: "https://github.com/GregorLueg/bixverse", links: [] },
+  { name: "Rust", what: "The crates underneath, for your own tools.", docs: docs.rust, repo: "https://github.com/bixverse/bixverse-rs", links: [["crates.io", "https://crates.io/crates/bixverse-rs"]] as [string, string][] },
+];
+const projects = ecosystem.flatMap((g) => g.rows).length;
+const source = benchSource(benchTopics[1]);
+---
+
+<Base title="bixverse: single-cell and bulk omics analysis on a Rust core" description="bixverse is an open-source set of single-cell and bulk omics methods written in Rust, with packages for R, Python and Rust: QC, integration, clustering, differential expression and gene set enrichment.">
+  <section class="hero" slot="head">
+    <Crab where="hero" />
+    <div class="hero-in">
+      <div class="title">
+        <h1>Single-cell and bulk<br /> omics on a Rust core.</h1>
+        <p class="lede">{tagline}</p>
+      </div>
+      <div class="credits">
+        <Install id="hero" />
+      </div>
+    </div>
+  </section>
+
+  <section class="s-proof" aria-labelledby="h-proof">
+    <div class="wrap">
+      <div class="hw-head">
+        <h2 id="h-proof">Benchmarks</h2>
+        <Hw />
+      </div>
+      {views.map(({ hw, line, cards }) => (
+        <div data-hw={hw}>
+          <p class="hw-line">{line} <a href={source}>Source</a></p>
+          <ul class="versus-grid">
+            {cards.map(({ t, title, page, doc, unit, rows }) => (
+              <li class="versus">
+                <h3><a href={`/benchmarks/#${t.id}`}>{title}</a></h3>
+                {rows.map(([who, v, w], n) => (
+                  <p class:list={["run", n === 0 && "own"]}><b>{v}&nbsp;{unit}</b> <span>{who}</span><i style={`--w: ${w.toFixed(4)}`}></i></p>
+                ))}
+                <p class="line">Docs: <a href={docs.python + page}>{doc}</a></p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="links"><a class="more" href="/benchmarks/">Whole workflow benchmarks</a></p>
+    </div>
+  </section>
+
+  <section class="s-proof" aria-labelledby="h-tools">
+    <div class="wrap">
+      <h2 id="h-tools">Against the original tools</h2>
+      <p class="hw-line">The same methods, rewritten in Rust and kept together in bixverse.</p>
+      <ul class="versus-grid">
+        {tools.map(({ title, href, page, doc, bars }) => (
+          <li class="versus">
+            <h3><a href={href}>{title}</a></h3>
+            {bars.map(([who, v], n) => (
+              <p class:list={["run", n === 0 && "own"]}><b>{v}&nbsp;s</b> <span>{who}</span><i style={`--w: ${(num(v) / Math.max(...bars.map((x) => num(x[1])))).toFixed(4)}`}></i></p>
+            ))}
+            <p class="line">Docs: <a href={page}>{doc}</a></p>
+          </li>
+        ))}
+      </ul>
+      <p class="links"><a class="more" href="/benchmarks/tools/">Original tool benchmarks</a></p>
+    </div>
+  </section>
+
+  <section class="lang alt" aria-labelledby="h-pipe">
+    <div class="wrap split">
+      <div class="lead">
+        <h2 id="h-pipe">Pipeline</h2>
+        <p>Six calls from a 10x file to a UMAP. The full example adds quality control, doublets, marker genes and cell types.</p>
+        <p class="links"><a class="more" href="/pipeline/">Full pipeline</a></p>
+      </div>
+      <Script />
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="h-docs">
+    <div class="wrap stackup">
+      <h2 id="h-docs">Documentation</h2>
+      <DocCards rows={main} />
+      <p class="links"><a class="more" href="/docs/">All {projects} projects</a></p>
+    </div>
+  </section>
+</Base>

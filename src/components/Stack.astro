@@ -1,0 +1,40 @@
+---
+import { layers, crates } from "../data/site";
+// One edge list per gap between rows: [from column, to column]. A dependency further down runs through "|" cells.
+const at = (name: string) => { for (let r = 0; r < layers.length; r++) { const c = layers[r].indexOf(name); if (c >= 0) return [r, c]; } throw new Error("crate not placed: " + name); };
+const gaps: [number, number][][] = layers.slice(1).map(() => []);
+layers.forEach((row, r) => row.forEach((name, c) => {
+  for (const dep of crates[name]?.[1] ?? []) {
+    const [r2, c2] = at(dep);
+    for (let k = r + 1; k < r2; k++) { if (layers[k][c] !== "|") throw new Error(`no wire for ${name} to ${dep}`); gaps[k - 1].push([c, c]); }
+    gaps[r2 - 1].push([c, c2]);
+  }
+}));
+const short = (n: string) => n.replace("bixverse-", "");
+const wires = (edges: [number, number][]) =>
+  `<svg class="wires" viewBox="0 0 6 1" preserveAspectRatio="none" aria-hidden="true">${edges.map(([a, b]) => `<line x1="${2 * a + 1}" y1="0" x2="${2 * b + 1}" y2="1" />`).join("")}</svg>`;
+const straight: [number, number][] = [[0, 0], [1, 1], [2, 2]];
+---
+<figure class="ladder" data-slot="diagram" aria-label="The bixverse-rs workspace: each crate and the crates it builds on">
+  <ul class="rung users">
+    <li><b>R</b><span>through <code>bixverse-r</code> and extendr</span></li>
+    <li><b>Python</b><span>through PyO3</span></li>
+    <li><b>Rust</b><span>the facade, or one layer</span></li>
+  </ul>
+  <Fragment set:html={wires(straight)} />
+  <p class="lid"><code>bixverse-rs</code><span>Facade over every crate below</span></p>
+  <Fragment set:html={wires(straight)} />
+  {layers.map((row, r) => (
+    <>
+      <ul class="rung">
+        {row.map((name) => name === "|" ? <li class="wire" aria-hidden="true"></li> : name === "" ? <li class="gap" aria-hidden="true"></li> : (
+          <li>
+            <code>{name}</code><span>{crates[name][0]}</span>
+            {crates[name][1].length > 0 && <span class="on">Builds on {crates[name][1].map(short).join(" and ")}</span>}
+          </li>
+        ))}
+      </ul>
+      {r < gaps.length && <Fragment set:html={wires(gaps[r])} />}
+    </>
+  ))}
+</figure>

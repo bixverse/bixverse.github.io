@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import source from "../data/pipeline.py?raw";
+import { docs, hl, steps } from "../data/site";
+const parts = source.trim().split(/^# %% /m).slice(1).map((p) => { const at = p.indexOf("\n"); return [p.slice(0, at), p.slice(at + 1).trim()]; });
+for (const [name] of parts) if (!steps[name]) throw new Error(`no result line for the step ${name}`);
+---
+
+<Base title="A full single-cell pipeline in bixverse" description="One Python script from a 10x h5 file to annotated cells: quality control, doublets, clustering, UMAP, marker genes, cell types and an h5ad file.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Full pipeline</h1>
+      <p class="lede">From a 10x h5 file to annotated cells, on public PBMC data.</p>
+      <div class="cmd">
+        <pre tabindex="0"><code id="pipe-install">uv pip install "bixverse[embed]"</code></pre>
+        <button class="copy js-only" type="button" data-copy="pipe-install"><span data-copy-label aria-live="polite">Copy</span><span class="sr"> the install command</span></button>
+      </div>
+      <button class="btn-line js-only" type="button" data-copy="pipe-all"><span data-copy-label aria-live="polite">Copy the whole script</span></button>
+      <code id="pipe-all" data-text={source.trim()} hidden></code>
+    </div>
+  </header>
+
+  {parts.map(([name, code], n) => (
+    <section class={n % 2 ? "lang step" : "lang step alt"} aria-labelledby={`step-${n}`}>
+      <div class="wrap split">
+        <div class="lead">
+          <h2 id={`step-${n}`}>{name}</h2>
+          <p>{steps[name]}</p>
+        </div>
+        <figure class="code" data-slot="code" aria-label={`Code: ${name}`}>
+          <pre tabindex="0"><code set:html={hl(code)} /></pre>
+        </figure>
+      </div>
+    </section>
+  ))}
+
+  <section class="lang" aria-labelledby="h-next">
+    <div class="wrap">
+      <h2 id="h-next">Go further</h2>
+      <p class="links">
+        <a class="more" href={docs.python + "vignettes/pbmc_single_cell/"}>The same steps with plots, in Python</a>
+        <a class="more" href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">In R</a>
+        <a class="more" href="/docs/">All documentation</a>
+      </p>
+    </div>
+  </section>
+</Base>

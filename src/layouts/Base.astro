@@ -1,0 +1,191 @@
+---
+import "../styles/site.css";
+import Crab from "../components/Crab.astro";
+import { org } from "../data/site";
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const share = new URL("/og.png", Astro.site);
+const pages = [
+  ["/start/", "Install"],
+  ["/pipeline/", "Pipeline"],
+  ["/methods/", "Methods"],
+];
+const benchPages = [
+  ["/benchmarks/", "Whole workflow"],
+  ["/benchmarks/tools/", "Original tools"],
+];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#02080e" />
+    <link rel="icon" href="/icon-light.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/icon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/fira-sans-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fira-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline>html, body { overflow-x: clip; }</style>
+    <!-- Dark unless the visitor picked light; set before paint to avoid a flash. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, t = "dark";
+        try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme") || "dark"; } catch (e) {}
+        d.dataset.theme = t === "light" ? "light" : "dark";
+        d.classList.add("js");
+        // reduced motion starts paused; the button in the nav still plays it for whoever asks
+        var m = matchMedia("(prefers-reduced-motion: reduce)").matches ? "paused" : "playing";
+        try { m = localStorage.getItem("motion") || m; } catch (e) {}
+        d.dataset.motion = m === "paused" ? "paused" : "playing";
+        document.querySelector("meta[name=theme-color]").content = t === "light" ? "#eef2f6" : "#02080e";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="bixverse, home">
+        <img class="on-dark" src="/mark-dark.png" alt="" width="79" height="120" />
+        <img class="on-light" src="/mark-light.png" alt="" width="79" height="120" />
+        <span class="wordmark">bixverse</span>
+      </a>
+      <nav class="nav-links" aria-label="Site">
+        {pages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
+        <details class="nav-docs">
+          <summary class:list={[here.startsWith("/benchmarks/") && "here"]}>Benchmarks</summary>
+          <div class="nav-pop">
+            {benchPages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
+          </div>
+        </details>
+        <a href="/docs/" aria-current={here === "/docs/" ? "page" : undefined}>Docs</a>
+        <a href={org}>GitHub</a>
+      </nav>
+      <details class="nav-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Site, small screens">
+          {pages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>{label}</a>)}
+          {benchPages.map(([href, label]) => <a href={href} aria-current={here === href ? "page" : undefined}>Benchmarks: {label.toLowerCase()}</a>)}
+          <a href="/docs/" aria-current={here === "/docs/" ? "page" : undefined}>Docs</a>
+          <a href={org}>GitHub</a>
+        </nav>
+      </details>
+      <div class="nav-tools js-only">
+        <button class="tool" type="button" aria-pressed="false" data-motion-toggle>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor"><path class="i-pause" d="M6 4.5h3v11H6zM11 4.5h3v11h-3z"></path><path class="i-play" d="M7 4.5l8.5 5.5L7 15.5z"></path></svg>
+          <span class="sr">Pause motion</span>
+        </button>
+        <button class="tool" type="button" data-theme-toggle>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path></svg>
+          <span class="sr">Switch between dark and light</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot name="head" />
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <Crab where="foot" />
+      <div class="wrap">
+        <div class="strip">
+          <p class="fine">MIT and created by <a href="https://github.com/GregorLueg">Gregor Lueg</a>.</p>
+          <p class="strip-links"><a href="https://github.com/orgs/bixverse/discussions">Discussions</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import { play } from "../ascii/play";
+      document.querySelectorAll<HTMLElement>("[data-crab]").forEach(play);
+
+      const root = document.documentElement;
+      document.querySelector("[data-theme-toggle]")!.addEventListener("click", () => {
+        const t = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = t;
+        document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = t === "light" ? "#eef2f6" : "#02080e";
+        try { localStorage.setItem("theme", t); } catch {}
+      });
+
+      // One pause button for everything that moves by itself: the crab in the hero and the one at the foot.
+      const pauseBtn = document.querySelector<HTMLButtonElement>("[data-motion-toggle]");
+      if (pauseBtn) {
+        const set = (paused: boolean) => {
+          root.dataset.motion = paused ? "paused" : "playing";
+          pauseBtn.setAttribute("aria-pressed", String(paused));
+          try { localStorage.setItem("motion", root.dataset.motion); } catch {}
+          document.dispatchEvent(new CustomEvent("bix:motion", { detail: paused }));
+        };
+        pauseBtn.setAttribute("aria-pressed", String(root.dataset.motion === "paused"));
+        pauseBtn.addEventListener("click", () => set(root.dataset.motion !== "paused"));
+      }
+
+      // A link to a benchmark on the hidden side, CPU or GPU, shows that side first.
+      const side = () => {
+        const el = document.getElementById(location.hash.split(/[#/]/).pop()!), hw = el?.closest<HTMLElement>(".hw-side")?.dataset.hw;
+        if (!hw) return;
+        document.querySelector<HTMLInputElement>(`input[name="hw"][value="${hw}"]`)!.checked = true;
+        el!.scrollIntoView();
+      };
+      side();
+      addEventListener("hashchange", side);
+
+      // The nav disclosures close on Escape and on a click elsewhere.
+      const drops = [...document.querySelectorAll<HTMLDetailsElement>(".nav details")];
+      addEventListener("click", (e) => drops.forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
+      addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        root.classList.add("gloss-off");
+        drops.forEach((d) => { if (d.open) { d.open = false; d.querySelector("summary")!.focus(); } });
+      });
+
+      // Escape also hides the note on a method name, until the pointer or the focus reaches another element.
+      for (const type of ["pointerover", "focusin"]) addEventListener(type, () => root.classList.remove("gloss-off"));
+
+      // Install tabs and every copy button on the page.
+      document.querySelectorAll<HTMLElement>("[data-install]").forEach((box) => {
+        const tabs = [...box.querySelectorAll<HTMLElement>("[role=tab]")];
+        const panel = box.querySelector<HTMLElement>("[role=tabpanel]")!;
+        const out = box.querySelector<HTMLElement>("[data-out]")!;
+        const pick = (t: HTMLElement, focus = false) => {
+          tabs.forEach((b) => { b.setAttribute("aria-selected", String(b === t)); b.tabIndex = b === t ? 0 : -1; });
+          out.textContent = t.dataset.cmd!;
+          panel.setAttribute("aria-labelledby", t.id);
+          if (focus) t.focus();
+        };
+        tabs.forEach((t, i) => {
+          t.addEventListener("click", () => pick(t));
+          t.addEventListener("keydown", (e) => {
+            const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+            if (to === undefined) return;
+            e.preventDefault();
+            pick(tabs[(to + tabs.length) % tabs.length], true);
+          });
+        });
+      });
+      document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
+        const label = btn.querySelector<HTMLElement>("[data-copy-label]")!;
+        const idle = label.textContent;
+        btn.addEventListener("click", async () => {
+          const from = document.getElementById(btn.dataset.copy!)!;
+          try { await navigator.clipboard.writeText(from.dataset.text ?? from.textContent!); label.textContent = "Copied"; }
+          catch { label.textContent = "Select it"; }
+          setTimeout(() => { label.textContent = idle; }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>
