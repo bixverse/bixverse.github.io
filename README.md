@@ -1,10 +1,12 @@
 # bixverse.github.io
 
-The site of the bixverse organisation: a landing page and five inner pages (`/start/`, `/pipeline/`, `/packages/`, `/benchmarks/`, `/benchmarks/tools/`) plus a 404. It is static, built with [Astro](https://astro.build), dark by default with a light toggle, and it links out to the documentation of each project. It holds no docs itself.
+The website of the [bixverse](https://github.com/bixverse) organisation: install commands, a worked single-cell pipeline, the packages and benchmarks. Each project keeps its own documentation, and the site links to it.
 
-Hosting is GitHub Pages and Actions only: a push to `main` builds the site and deploys it, a pull request only builds it. In the repository settings, set Pages to "GitHub Actions" as the source.
+It is a static [Astro](https://astro.build) site, dark by default with a light theme.
 
-## Develop
+## Run it locally
+
+Needs Node 22.23.4 or newer.
 
 ```sh
 npm install
@@ -12,51 +14,37 @@ npm run dev      # http://localhost:4321
 npm run build    # writes dist/
 ```
 
-Pages are in `src/pages/`, the shared head, nav and footer in `src/layouts/Base.astro`, the styles in `src/styles/site.css`. The only dependencies are Astro and ascii.rest; the fonts (Inter, Fira Mono, and JetBrains Mono for the crab) are served from `public/fonts/`, and a page makes no request to another host.
+## Edit it
 
-## Where the facts live
+| To change | Go to |
+|---|---|
+| Install commands, packages, benchmark figures, pipeline notes | `src/data/site.ts` |
+| The pipeline script | `src/data/pipeline.py` |
+| Pages | `src/pages/` |
+| Header and footer | `src/layouts/Base.astro` |
+| Styles | `src/styles/site.css` |
+| The crab and its sea | `src/ascii/` |
 
-`src/data/site.ts` holds everything the pages state: install commands, the example script, the workspace layers, the ecosystem index, the docs links and the benchmark rows. Change a fact there and every page follows.
+The pipeline script is split at its `# %%` lines, with one note per step in `steps` (`site.ts`). After a new bixverse release, rerun the script and check the notes.
 
-- The comments in the example script are the first docstring lines of each function in bixverse 0.6.0. Check them again when the Python package changes.
-- The workspace diagram on `/packages/` follows the "Builds on" table of the bixverse-rs README at 0.15.0: `crates` holds each crate with what it builds on, `layers` where it sits, and the lines are drawn from the two.
-- `src/data/pipeline.py` is the script on `/pipeline/`, cut at its `# %%` lines; `steps` in `site.ts` holds a note per step: the choice made and what to change for other data. When a new bixverse is out, rerun the script and check the notes against its defaults.
-- Each project in `ecosystem` has a `docs` address, which its cards on `/packages/` link to.
-- The ecosystem one-liners come from the organisation README and each repository's own README.
+`public/og.png` is the share image, a 1200 by 630 capture of the home page. Retake it when the headline or the crab changes.
 
 ## Benchmarks
 
-Every figure is copied from a published benchmark at a pinned commit, except Palantir, which has its script and results in `benchmarks/palantir/`.
+Figures are copied from published benchmarks at pinned commits. Palantir is our own run, with its script and results in `benchmarks/palantir/`. After changing a figure, run:
 
-- `bench` holds the self-kNN table from `docs/benchmarks_single_cell.md` in ann-search-rs, pinned by `benchCommit`. When that file is rerun, update the rows, the commit and the `setup` list in `src/pages/benchmarks.astro` together. `src/components/Duels.astro` draws the bar pairs from it; each recall target has its own scale.
-- `benchTopics` holds the whole run and its steps, one entry per section with its side of the CPU or GPU toggle (`hw`), source commit, numbers and notes. `benchSizes` and `benchScores` are the two tables. `src/components/Bars.astro` draws the bars, `Hw.astro` the toggle.
-- `toolTopics` holds bixverse beside the original tools (Sanity, Bonsai, MILK, Palantir, copy number, NEBULA) for `/benchmarks/tools/`, one source commit each. The second row of cards on the home page is the `tools` list in `src/pages/index.astro`.
-- `benchDocs` lists the other benchmark write-ups in the organisation. They are linked, not repeated.
-- The cards on the home page, six for the CPU and six for the GPU, are the `sides` list in `src/pages/index.astro`, read from `benchTopics`. Blue is bixverse, the blue of the helix in the logo. Grey is Scanpy on the CPU side, and bixverse on the CPU on the GPU side.
+```sh
+node scripts/check-benchmarks.mjs
+```
 
-`node scripts/check-benchmarks.mjs` fetches every pinned source and fails if a number on the site is not in it. Run it after any edit to the benchmark data.
+It fails if a number on the site is not in its source.
 
-## The crab
+## Deploy
 
-One ASCII crab stands in the hero of the home page and one on the sea bed at the foot of every page. It is decoration, hidden from assistive technology, and drawn with the [ascii.rest](https://github.com/bas3line/ascii) kit (MIT), bundled at build time.
+A pull request only builds the site. A push to `main` builds and deploys it to GitHub Pages, once Settings > Pages > Source is set to "GitHub Actions". For a custom domain, set `site` in `astro.config.mjs` and add `public/CNAME`.
 
-- `src/ascii/crab.ts` is the drawing and its behaviour: it walks to the pointer, and answers a click or a tap. On the light theme it wears sunglasses.
-- `src/ascii/play.ts` sizes it to its band and passes on the pointer, theme and pause events. `src/ascii/layers.ts` splits a frame into one text per colour.
-- `src/components/Crab.astro` draws a still at build time, shown without scripting.
-- The crab is the same at every width; the glyphs are 6px up to 60rem and 8px above, and past 1536px they grow with the window (`font-size: max(8px, 100vw / 192)` on `.crab` in `site.css`).
+## Credits
 
-It stops off screen, in hidden tabs and from the pause button in the nav, and starts paused when the visitor prefers reduced motion, with the button there to play it. A finger scrolls the page over it; a sideways drag or a tap reaches the crab.
+Created by [Gregor Lueg](https://github.com/GregorLueg). Collaborator: [Thomas Sirchi](https://github.com/Thokas99). The crab is drawn with [ascii.rest](https://github.com/bas3line/ascii) (MIT). Fonts: Inter, Fira Mono and JetBrains Mono (OFL).
 
-## Voice
-
-The site talks to people who already run single-cell and bulk analyses. It uses the field's own terms without glossing them (10x h5, h5ad, HVG, PCA, kNN graph, Leiden, pseudobulk, GSEA) and names a method as its source names it. It leads with what a package does and who it is for, never with a superlative. A number appears only with its source; a claim about speed or scale appears only in the benchmarks, on the home page and under `/benchmarks/`.
-
-`public/og.png` is the share image, a 1200 by 630 capture of the top of the home page. Retake it when the headline or the crab changes.
-
-## Custom domain
-
-Set `site` in `astro.config.mjs` to the domain, add `public/CNAME` containing it, and point the domain at GitHub Pages.
-
-## Project docs
-
-Each project keeps its own docs site (`bixverse.github.io/<repo>/`). Once this repository is published as the organisation site, those project pages keep working under the same address.
+MIT licence, see [LICENSE](LICENSE).
