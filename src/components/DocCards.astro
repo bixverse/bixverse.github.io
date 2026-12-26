@@ -1,0 +1,14 @@
+---
+// One card per project; the whole card opens its documentation, the small links its repository and registries.
+interface Props { rows: { name: string; what: string; docs: string; repo: string; links: [string, string][] }[]; level?: "h2" | "h3" }
+const { rows, level: H = "h3" } = Astro.props;
+---
+<ul class="doc-grid">
+  {rows.map((r) => (
+    <li class="doc">
+      <H><a href={r.docs}>{r.name}</a></H>
+      <p>{r.what}</p>
+      <p class="reg">{r.docs !== r.repo && <a href={r.repo}>GitHub</a>}{r.links.map(([label, href]) => <a href={href}>{label}</a>)}</p>
+    </li>
+  ))}
+</ul>

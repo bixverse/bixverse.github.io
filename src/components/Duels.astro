@@ -1,0 +1,35 @@
+---
+import { bench } from "../data/site";
+const pick = (m: string, lib: string) => bench.find((r) => r[0] === m && r[1] === lib)!;
+// Rows grouped by method and labelled as the source table labels them. A pair is the same method in ann-search-rs
+// and in the other library; the source has no other library for pipnn, so it stands alone.
+const pairs = [
+  [pick("ivf", "ann_search"), pick("ivf", "faiss")],
+  [pick("nndescent", "ann_search"), pick("nndescent", "pynndescent")],
+  [pick("hnsw", "ann_search"), pick("hnsw", "hnswlib")],
+  [pick("pipnn", "ann_search")],
+];
+const recalls = [["0.90", 3], ["0.95", 4], ["0.99", 5]] as const;
+---
+<div class="duels-box">
+  <fieldset class="chips">
+    <legend>Recall target</legend>
+    {recalls.map(([r]) => <label><input type="radio" name="recall" value={r} checked={r === "0.95"} /><span>{r}</span></label>)}
+  </fieldset>
+  {recalls.map(([r, col]) => {
+    const longest = Math.max(...pairs.flat().map((r) => r[col] as number));
+    const w = (v: number) => `--w: ${(v / longest).toFixed(3)}`;
+    return (
+      <ul class="duels" data-recall={r} aria-label={`Seconds to recall ${r}`}>
+        {pairs.map((rows) => (
+          <li>
+            <h3><code>{rows[0][0]}</code></h3>
+            {rows.map((row, n) => (
+              <p class:list={["duel", n === 0 && "own"]}><span class="who"><code>{row[1]}</code></span><span class="track"><span class="bar" style={w(row[col] as number)}></span><span class="secs">{(row[col] as number).toFixed(1)} s</span><span class="peak">{row[2].toLocaleString("en-GB")} MiB</span></span></p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    );
+  })}
+</div>

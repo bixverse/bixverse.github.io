@@ -1,0 +1,146 @@
+---
+import Base from "../layouts/Base.astro";
+import Duels from "../components/Duels.astro";
+import Bars from "../components/Bars.astro";
+import Hw from "../components/Hw.astro";
+import { bench, benchUrl, benchCommit, benchTopics, benchSizes, benchScores, benchDocs, benchSource, benchSourceLabel } from "../data/site";
+// a figure never parts from its unit at a line end
+const nb = (t: string) => t.replace(/(\d) s\b/g, "$1\u00a0s");
+const gpuRow = (lib: string) => /_(gpu|mlx)$/.test(lib);
+const sides = ["cpu", "gpu"] as const;
+const run = benchTopics[0], steps = benchTopics[1];
+const s = (v: number | null) => (v === null ? "n/a" : v.toFixed(1));
+const setup = [
+  ["Data", "The first 32 principal components of one plate of Tahoe-100M: 2,857,393 cells, Euclidean"],
+  ["Task", "Build plus every cell queried against all cells, k = 15, self included"],
+  ["Recall", "Recall@15 against exact ground truth for 10,000 randomly drawn cells"],
+  ["Machine", "Apple M1 Max MacBook Pro, 64 GB unified memory, run with 10 threads"],
+  ["Version", "ann-search-rs 0.14.0, three commits after the tag, run on 2026-12-05"],
+  ["Compared with", "faiss-cpu 1.16.0, hnswlib 0.8.0 and pynndescent 0.8.0"],
+  ["Timing", "One untimed warm-up per method, then a single timed build and a single timed self-query per sweep point"],
+  ["Reading", "Each point is one timed run, so small gaps are ties. n/a means no setting on that sweep reached the target"],
+  ["Peak", "The process’s peak memory above the baseline taken after the data loaded"],
+];
+---
+
+<Base title="bixverse benchmarks" description="bixverse against Scanpy, Seurat, brisc and others on 1M cells: time, peak memory, each step and agreement with the truth, on CPU and on GPU, with sources.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Benchmarks</h1>
+      <Hw />
+      {sides.map((hw) => (
+        <nav class="jump bench-jump" aria-label="Topics" data-hw={hw}>
+          {benchTopics.filter((t) => t.hw === hw).map((t) => <a href={`#${t.id}`}>{t.head}</a>)}
+          {hw === "cpu" && <><a href="#sizes">By size</a><a href="#self-knn">Neighbour search</a></>}
+          <a href={`#${hw}-scores`}>Scores</a>
+          <a href="#more">More</a>
+        </nav>
+      ))}
+    </div>
+  </header>
+
+  {sides.map((hw) => (
+    <div class="hw-side" data-hw={hw}>
+      {benchTopics.filter((t) => t.hw === hw).map((t) => (
+        <section class="bench" id={t.id} aria-labelledby={`h-${t.id}`}>
+          <div class="wrap">
+            <div class="lead wide">
+              <h2 id={`h-${t.id}`}>{t.head}</h2>
+              <p>{t.line}</p>
+            </div>
+            <Bars groups={t.groups} />
+            <p class="table-foot"><a href={benchSource(t)}>{benchSourceLabel(t)}</a></p>
+            <details class="fold">
+              <summary>Setup and caveats</summary>
+              <p>{nb(t.notes)}</p>
+            </details>
+          </div>
+        </section>
+      ))}
+
+      {hw === "cpu" && (
+        <>
+        <section class="bench" id="sizes" aria-labelledby="h-sizes">
+          <div class="wrap">
+            <div class="lead wide">
+              <h2 id="h-sizes">By size</h2>
+              <p>The whole run in seconds, from 100k to 1M simulated cells. OOM is out of memory at 24 GB.</p>
+            </div>
+            <div class="tablebox scroll" tabindex="0" role="region" aria-label="Seconds by number of cells, scrolls sideways on small screens">
+              <table class="full">
+                <thead><tr><th scope="col">Framework</th><th scope="col" class="num">100k</th><th scope="col" class="num">500k</th><th scope="col" class="num">1M</th><th scope="col" class="num mem">Peak GB, 1M</th></tr></thead>
+                <tbody>
+                  {benchSizes.map(([who, , ...v]) => <tr class={/bix/.test(who) ? "own" : undefined}><td>{who}</td>{v.map((x, n) => <td class:list={["num", n === 3 && "mem"]}>{x === "-" ? "n/a" : x}</td>)}</tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p class="table-foot"><a href={benchSource(run)}>{benchSourceLabel(run)}</a></p>
+          </div>
+        </section>
+        <section class="bench" id="self-knn" aria-labelledby="h-ann">
+          <div class="wrap">
+            <div class="lead wide">
+              <h2 id="h-ann">Neighbour search</h2>
+              <p>2,857,393 real cells, k = 15. Apple M1 Max, 10 threads.</p>
+            </div>
+            <Duels />
+            <h3 class="sub">Every CPU row, seconds by recall</h3>
+            <div class="tablebox scroll" tabindex="0" role="region" aria-label="Neighbour search table, scrolls sideways on small screens">
+              <table class="full">
+                <thead>
+                  <tr><th scope="col">Method</th><th scope="col" class="libcol">Library</th><th scope="col" class="num mem">Peak MiB</th><th scope="col" class="num">0.90</th><th scope="col" class="num">0.95</th><th scope="col" class="num">0.99</th></tr>
+                </thead>
+                <tbody>
+                  {bench.filter((r) => !gpuRow(r[1])).map(([m, lib, peak, a, b, c]) => (
+                    <tr class={lib.startsWith("ann_search") ? "own" : undefined}>
+                      <td><code>{m}</code><code class="lib">{lib}</code></td><td class="libcol"><code>{lib}</code></td>
+                      <td class="num mem">{peak.toLocaleString("en-GB")}</td><td class="num">{s(a)}</td><td class="num">{s(b)}</td><td class="num">{s(c)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="table-foot">ann_search is ann-search-rs. <a href={benchUrl}>{`ann-search-rs, docs/benchmarks_single_cell.md at commit ${benchCommit.slice(0, 7)}`}</a></p>
+            <details class="fold">
+              <summary>Setup and caveats</summary>
+              <dl class="setup">
+                {setup.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+              </dl>
+            </details>
+          </div>
+        </section>
+        </>
+      )}
+      <section class="bench" id={`${hw}-scores`} aria-labelledby={`h-${hw}-scores`}>
+        <div class="wrap">
+          <div class="lead wide">
+            <h2 id={`h-${hw}-scores`}>Scores</h2>
+            <p>{hw === "cpu" ? "Scores against the simulated truth at 1M cells, 1 is perfect. A parity check, not a ranking." : "The GPU runs score like the CPU run, 1M simulated cells."}</p>
+          </div>
+          <div class="tablebox scroll" tabindex="0" role="region" aria-label="Scores against the truth, scrolls sideways on small screens">
+            <table class="full">
+              <thead><tr><th scope="col">{hw === "cpu" ? "Framework" : "Run"}</th><th scope="col" class="num">Clusters</th><th scope="col" class="num">Harmony</th><th scope="col" class="num">UMAP</th><th scope="col" class="num">Markers</th></tr></thead>
+              <tbody>
+                {benchScores.filter((r) => r[0] === hw).map(([, who, , ...v]) => <tr class={/bix|GPU/.test(who) ? "own" : undefined}><td>{who}</td>{v.map((x) => <td class="num">{x}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="table-foot"><a href={benchSource(steps)}>{benchSourceLabel(steps)}</a></p>
+          <details class="fold">
+            <summary>What the scores are</summary>
+            <p>Clusters is the adjusted Rand index of Leiden at resolution 1; it moves with the number of clusters each tool finds. Harmony and UMAP are the share of a cell’s 15 nearest neighbours in its own group. Markers is R-precision on the genes every tool reported.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  ))}
+  <section class="bench" id="more" aria-labelledby="h-more">
+    <div class="wrap">
+      <h2 id="h-more">More in the project docs</h2>
+      <ul class="index">
+        {benchDocs.map(([what, repo, href]) => <li><a class="name" href={href}>{what}</a><span class="what">{repo}</span></li>)}
+      </ul>
+      <p class="links"><a class="more" href="/benchmarks/tools/">Benchmarks against the original tools</a></p>
+    </div>
+  </section>
+</Base>

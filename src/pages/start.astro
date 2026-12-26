@@ -1,0 +1,113 @@
+---
+import Base from "../layouts/Base.astro";
+import Cmd from "../components/Cmd.astro";
+import Script from "../components/Script.astro";
+import { installs, docs, hl } from "../data/site";
+
+const extras = [
+  ["bixverse[embed]", "UMAP, t‑SNE, PHATE (manifolds-rs)"],
+  ["bixverse[plots]", "bv.pl plots (matplotlib)"],
+  ["bixverse[gpu]", "the bixverse-gpu wheel"],
+  ["bixverse[sparse]", "scipy, for the scipy_csr exports"],
+  ["bixverse[torch]", "torch, for bixverse.nn"],
+];
+const rPipeline = `pipeline <- sc_pipeline() %>>%
+  step_hvg_sc(hvg_no = 2000L) %>>%
+  step_pca_sc(no_pcs = 20L) %>>%
+  step_harmony_sc(batch_column = "plate") %>>%
+  step_neighbours_sc() %>>%
+  step_clusters_sc(res = 0.5)
+
+sc_object <- apply_pipeline(pipeline, sc_object)`;
+const rustToml = `[dependencies]
+bixverse-rs = { version = "0.15", features = ["single-cell", "h5"] }`;
+const rustUse = `use bixverse_rs::prelude::*;`;
+const skills = [
+  ["bixverse", "bixverse", "R"],
+  ["bixverse-gpu", "bixverse.gpu", "R"],
+  ["bixverse-python", "bixverse", "Python"],
+  ["genewalkr", "genewalkR", "R"],
+];
+---
+
+<Base title="Install bixverse for Python, R or Rust" description="Install commands, a first call and documentation links for the bixverse Python package, R package and Rust crates.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Install</h1>
+      <nav class="jump" aria-label="On this page">
+        <a href="#python">Python</a><a href="#r">R</a><a href="#rust">Rust</a><a href="#skills">Agent skills</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="lang" id="python" aria-labelledby="h-python">
+    <div class="wrap split">
+      <div class="lead">
+        <h2 id="h-python">Python</h2>
+        <Cmd id="cmd-python" cmd={installs[0].cmd} what="the Python install command" />
+        <p>Extras:</p>
+        <dl class="extras">
+          {extras.map(([k, v]) => (<><dt><code>{k}</code></dt><dd>{v}</dd></>))}
+        </dl>
+        <p class="links"><a class="more" href="/pipeline/">Full pipeline</a><a class="more" href={docs.quickstart}>Quickstart</a></p>
+      </div>
+      <Script />
+    </div>
+  </section>
+
+  <section class="lang alt" id="r" aria-labelledby="h-r">
+    <div class="wrap split">
+      <div class="lead">
+        <h2 id="h-r">R</h2>
+        <Cmd id="cmd-r" cmd={installs[1].cmd} what="the R install command" />
+        <p>Uses <a href="https://pak.r-lib.org/">pak</a>. Pre-built on macOS and Windows; on Linux it builds from source and needs Rust.</p>
+        <p class="links"><a class="more" href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">PBMC3k walkthrough</a></p>
+      </div>
+      <figure class="code" data-slot="code" aria-label="A single-cell pipeline in R, from the package README">
+        <figcaption>
+          <span>Pipeline</span>
+          <button class="copy js-only" type="button" data-copy="r-src">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-1h-8v8h1"></path></svg>
+            <span data-copy-label aria-live="polite">Copy pipeline</span>
+          </button>
+        </figcaption>
+        <pre tabindex="0" id="r-src"><code set:html={hl(rPipeline)} /></pre>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lang" id="rust" aria-labelledby="h-rust">
+    <div class="wrap split">
+      <div class="lead">
+        <h2 id="h-rust">Rust</h2>
+        <Cmd id="cmd-rust" cmd={installs[2].cmd} what="the Rust install command" />
+        <p class="links"><a class="more" href="/packages/#workspace">The workspace layers</a></p>
+      </div>
+      <figure class="code" data-slot="code" aria-label="Cargo dependency and prelude import, from the bixverse-rs README">
+        <figcaption>
+          <span>Cargo.toml, then the import</span>
+          <button class="copy js-only" type="button" data-copy="rust-src">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-1h-8v8h1"></path></svg>
+            <span data-copy-label aria-live="polite">Copy dependency</span>
+          </button>
+        </figcaption>
+        <pre tabindex="0" id="rust-src" data-text={rustToml}><code set:html={hl(rustToml) + "\n\n" + hl(rustUse)} /></pre>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lang alt" id="skills" aria-labelledby="h-skills">
+    <div class="wrap split">
+      <div class="lead">
+        <h2 id="h-skills">Agent skills</h2>
+        <Cmd id="cmd-skills" cmd={installs[3].cmd} what="the agent skills command" />
+        <p>Teach a coding agent the bixverse and genewalkR APIs.</p>
+        <details class="aside"><summary>Pinned to an older version?</summary><p>Install from the package: <code>bixverse skill install</code> in Python, <code>bixverse::install_agent_skill()</code> in R.</p></details>
+        <p class="links"><a class="more" href="https://github.com/bixverse/skills">github.com/bixverse/skills</a></p>
+      </div>
+      <ul class="index" aria-label="Skills in the repository">
+        {skills.map(([s, p, l]) => <li><code class="name">{s}</code><span class="what">{p} in {l}</span></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

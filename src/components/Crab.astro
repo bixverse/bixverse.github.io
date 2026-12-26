@@ -1,0 +1,17 @@
+---
+/*
+ * The crab's stage (src/ascii/crab.ts), decoration only. One still each is drawn here at build time, the same at every width, so a crab stands there with scripting off; src/ascii/play.ts then plays it across the whole band.
+ */
+import { snapshot } from "ascii.rest/kit";
+import { crab } from "../ascii/crab";
+import { INKS, layers } from "../ascii/layers";
+interface Props { where: "hero" | "foot" }
+const { where } = Astro.props;
+const stills = (where === "hero" ? [["", 88, 22, 1.1]] : [["", 64, 18, 1]]) as [string, number, number, number][];
+---
+<div class:list={["crab", `crab-${where}`]} data-crab={where} aria-hidden="true">
+  {stills.map(([name, cols, rows, size]) => {
+    const shot = snapshot(crab(cols, rows, size, { sand: where === "foot" ? 2 : 0 }).piece, 0);
+    return <div class:list={["crab-still", name]}>{layers(shot.text, shot.color!).map((text, i) => <pre class={`a-${INKS[i]}`}>{text}</pre>)}</div>;
+  })}
+</div>

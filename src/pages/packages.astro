@@ -1,0 +1,59 @@
+---
+import Base from "../layouts/Base.astro";
+import Cmd from "../components/Cmd.astro";
+import DocCards from "../components/DocCards.astro";
+import Stack from "../components/Stack.astro";
+import { ecosystem, start } from "../data/site";
+
+const all = ecosystem.flatMap((g) => g.rows);
+const picks = start.map(([ask, name, say, cmd]) => ({ ask, say, cmd, ...all.find((r) => r.name === name)! }));
+const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+---
+
+<Base title="bixverse packages" description="Pick the bixverse package you need, for Python, R or Rust.">
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Packages</h1>
+      <p class="lede">Built around single cell. Each piece also works on its own.</p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#start-here">Start here</a>
+        {ecosystem.map((g) => <a href={`#${id(g.title)}`}>{g.title}</a>)}
+        <a href="#workspace">Inside bixverse-rs</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="group alt" aria-labelledby="start-here">
+    <div class="wrap stackup">
+      <h2 id="start-here">Start here</h2>
+      <ul class="doc-grid">
+        {picks.map((p, i) => (
+          <li class="doc">
+            <h3>{p.ask}</h3>
+            <p>{p.say}</p>
+            <Cmd id={`cmd-pick-${i}`} cmd={p.cmd} what={`the command for "${p.ask}"`} />
+            <p class="reg"><a href={p.docs}>Docs</a>{p.docs !== p.repo && <a href={p.repo}>GitHub</a>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {ecosystem.map((group, g) => (
+    <section class={g % 2 ? "group alt" : "group"} aria-labelledby={id(group.title)}>
+      <div class="wrap stackup">
+        <h2 id={id(group.title)}>{group.title}</h2>
+        <DocCards rows={group.rows} />
+      </div>
+    </section>
+  ))}
+
+  <section class="s-stack" id="workspace" aria-labelledby="h-workspace">
+    <div class="wrap">
+      <div class="lead wide">
+        <h2 id="h-workspace">Inside bixverse-rs</h2>
+      </div>
+      <Stack />
+    </div>
+  </section>
+</Base>
