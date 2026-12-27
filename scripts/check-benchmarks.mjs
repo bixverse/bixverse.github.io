@@ -24,13 +24,13 @@ rows.forEach((r, i) => {
 });
 
 const scb = /const scb = \{ repo: "([^"]+)", sha: "([0-9a-f]+)"/.exec(ts);
-const readme = await get(scb[1], scb[2], "README.md"), results = await get(scb[1], scb[2], "docs/results_1m.md");
+const readme = await get(scb[1], scb[2], "README.md"), results = await get(scb[1], scb[2], "docs/results_1m.md"), results10 = await get(scb[1], scb[2], "docs/results_10m.md");
 // the text under a heading, up to the next one of the same level or above; and one cell of a table in it, by row and column name
 const under = (text, h) => { const at = text.indexOf(`\n${h}`), rest = text.slice(at + 1 + h.length), end = rest.search(new RegExp(`\n#{1,${/^#+/.exec(h)[0].length}} `)); return at < 0 ? "" : rest.slice(0, end < 0 ? undefined : end); };
-const cell = (text, row, col) => {
+const cell = (text, row, col, whole) => {
   const lines = text.split("\n").filter((l) => l.startsWith("| ")).map((l) => l.split("|").slice(1, -1).map((x) => x.trim().replace(/\*\*|†/g, "")));
   const head = lines.find((l) => l.includes(col)), r = lines.find((l) => l[0] === row), v = r?.[head?.indexOf(col)];
-  return v?.startsWith("OOM") ? "OOM" : v;
+  return !whole && v?.startsWith("OOM") ? "OOM" : v;
 };
 const list = (name) => [...ts.slice(ts.indexOf(`export const ${name}`)).split("\n];")[0].matchAll(/^  \[(.+)\],$/gm)].map((m) => JSON.parse(`[${m[1]}]`));
 const same = (where, want, have) => { checked++; if (want === undefined || want !== have) miss(`${where}: source ${want} | site ${have}`); };
@@ -44,7 +44,7 @@ const lib = { CPU: "ann_search", "GPU, wgpu": "ann_search_gpu", "GPU, MLX": "ann
 const source = {
   "end-to-end": (g, who) => { const [t, at] = g.startsWith("1M") ? [speed, "1M"] : [pbmc, "full"], r = row[who] ?? who; return [cell(t, r, `${at}, s`), cell(t, r, `${at}, GB`)]; },
   steps: (g, who) => [cell(under(results, "### 1M cells"), step[g], col[who] ?? who)],
-  "gpu-run": (g, who) => (cell(native, col[who], `splat ${g.split(" ")[0]}`) ?? "").split(/ s, | GB/),
+  "gpu-run": (g, who) => g.startsWith("9.7M") ? [cell(under(results10, "## Native runs"), "total", col[who])] : (cell(native, col[who], `splat ${g.split(" ")[0]}`) ?? "").split(/ s, | GB/),
   "gpu-steps": (g, who) => [cell(under(results, "### splat 1M"), step[g], col[who])],
   "gpu-knn": (g, who) => [rows.find((r) => r[0] === g && r[1] === lib[who])?.[4]],
 };
@@ -66,6 +66,8 @@ Object.assign(source, {
     return [m?.[1 + (g.includes("categorical") ? 4 : 0) + (g.includes("-HL") ? 2 : 0) + (who === "bixverse" ? 0 : 1)]];
   },
 });
+// a figure in a sentence must appear somewhere in the source
+const quoted = (v, text) => new RegExp(`(^|[^\\d.,])${v.replace(/\./g, "\\.")}([^\\d]|$)`).test(text);
 const block = ts.slice(ts.indexOf("export const benchTopics"), ts.indexOf("export const benchSizes"));
 for (const t of block.split(/\n  \{\n/).slice(1)) {
   const f = (k) => new RegExp(`${k}: "([^"]*)"`).exec(t)?.[1] ?? "";
@@ -75,16 +77,29 @@ for (const t of block.split(/\n  \{\n/).slice(1)) {
       same(`${f("id")}, ${g}, ${who}`, s, secs);
       if (peak) same(`${f("id")}, ${g}, ${who}, peak`, gb, peak);
     }
-  // a figure in a sentence must appear somewhere in the source
-  const text = (t.includes("...scb") ? readme + results : pinned[f("repo")] ?? src).replace(/\s+/g, " ");
+  const text = (t.includes("...scb") ? readme + results + results10 : pinned[f("repo")] ?? src).replace(/\s+/g, " ");
   for (const m of ["line", "notes"].flatMap((k) => f(k).match(/\d[\d,]*(?:\.\d+)*/g) ?? [])) {
     checked++;
     const v = m.replace(/,$/, "");
-    if (!new RegExp(`(^|[^\\d.,])${v.replace(/\./g, "\\.")}([^\\d]|$)`).test(text)) miss(`${f("id")}: "${v}" in the text has no source`);
+    if (!quoted(v, text)) miss(`${f("id")}: "${v}" in the text has no source`);
   }
 }
 
-// 3. the two tables, cell by cell
+// 3. the tables, cell by cell
+// the numbers in the 9.7M notes must be in the source too
+for (const v of /notes10m = "([^"]*)"/.exec(ts)[1].match(/\d+(?:\.\d+)?/g) ?? []) { checked++; if (!quoted(v, readme + results10)) miss(`9.7M notes: "${v}" has no source`); }
+// the 9.7M GPU peaks sit in a sentence, so match each to its own cell
+const peaks = /footprint of ([\d.]+) GiB on the CPU, ([\d.]+) GiB on wgpu and ([\d.]+) GiB on MLX/.exec(ts) ?? [];
+["native CPU", "native wgpu", "native MLX"].forEach((c, i) => same(`9.7M, ${c}, peak`, cell(under(results10, "## Native runs"), "peak footprint GiB", c), peaks[i + 1]));
+// and its ARI and purity to the README sentence they come from, in order
+const scores = /ARI is level \(bixverse ([\d.]+), CyteArc ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(ts)?.slice(1).join();
+const theirs = /level on ARI \(([\d.]+) and ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(readme.replace(/\s+/g, " "))?.slice(1).join();
+same("9.7M notes: ARI and purity", theirs, scores);
+const ten = under(readme, "## Parse 10M PBMC"), tenName = { bixverse: "bixverse-py", "bixverse, 24 GiB cap": "bixverse-py, 24 GiB cap", "Scanpy dask": "Scanpy dask (Zarr)" };
+const tenRows = list("bench10m");
+if (tenRows.length !== ten.split("\n").filter((l) => /^\| (?!framework)[A-Za-z]/.test(l)).length) miss(`9.7M table: ${tenRows.length} rows on the site`);
+for (const [who, ...have] of tenRows)
+  ["outcome", "time", "peak, GiB"].forEach((c, i) => same(`9.7M, ${who}, ${c}`, cell(ten, tenName[who] ?? who, c, true), have[i]));
 for (const [, from, ...have] of list("benchSizes"))
   ["100k, s", "500k, s", "1M, s", "1M, GB"].forEach((c, i) => same(`sizes, ${from}, ${c}`, cell(speed, from, c), have[i]));
 for (const [, , from, ...have] of list("benchScores"))

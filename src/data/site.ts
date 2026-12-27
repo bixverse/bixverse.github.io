@@ -159,10 +159,10 @@ export const bench: [string, string, number, number | null, number | null, numbe
 // topic on the CPU or the GPU side of the toggle. Every value is copied from `file` at `sha`, where
 // scripts/check-benchmarks.mjs looks for it. A bar is [label, seconds, true if it is not ours or is the baseline, peak GB].
 type Bar = [label: string, value: string, other: boolean, peak?: string];
-const scb = { repo: "single-cell-benchmark", sha: "7d6b801f33799275d8e21e9a3b42d86dffcf8c93" };
+const scb = { repo: "single-cell-benchmark", sha: "248038f09c659760466cf3d7c0ebcd430d1d9c9a" };
 export const benchTopics: {
   id: string; hw: "cpu" | "gpu"; head: string; line: string; notes: string;
-  repo: string; sha: string; file: string; groups: { name: string; bars: Bar[] }[];
+  repo: string; sha: string; file: string; also?: string; groups: { name: string; bars: Bar[] }[];
 }[] = [
   {
     id: "end-to-end", hw: "cpu", head: "Whole run",
@@ -190,9 +190,10 @@ export const benchTopics: {
   {
     id: "gpu-run", hw: "gpu", head: "Whole run",
     line: "bixverse on the GPU against bixverse on the CPU. Loading, Leiden and marker genes stay on the CPU, so the whole run gains little.",
-    notes: "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Simulated cells, from mtx, without t-SNE. bixverse and bixverse-gpu 0.6.1. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
-    ...scb, file: "docs/results_1m.md",
+    notes: "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Without t-SNE. Up to 1M: simulated cells, from mtx. 9.7M: Parse Biosciences PBMCs, from h5ad, with a peak footprint of 30.1 GiB on the CPU, 52.9 GiB on wgpu and 43.8 GiB on MLX. bixverse and bixverse-gpu 0.6.1. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
+    ...scb, file: "docs/results_1m.md", also: "docs/results_10m.md",
     groups: [
+      { name: "9.7M cells", bars: [["CPU", "522", true], ["GPU, wgpu", "472", false], ["GPU, MLX", "450", false]] },
       { name: "1M cells", bars: [["CPU", "37", true, "8.8"], ["GPU, wgpu", "34", false, "14.3"], ["GPU, MLX", "32", false, "13.0"]] },
       { name: "500k cells", bars: [["CPU", "19", true, "5.5"], ["GPU, wgpu", "17", false, "6.9"], ["GPU, MLX", "15", false, "7.1"]] },
       { name: "100k cells", bars: [["CPU", "4", true, "1.7"], ["GPU, wgpu", "5", false, "2.6"], ["GPU, MLX", "5", false, "2.9"]] },
@@ -306,6 +307,16 @@ export const benchSizes = [
   ["scrapper", "scrapper", "80", "428", "OOM", "-"],
   ["Seurat", "Seurat std", "109", "OOM", "OOM", "-"],
 ];
+// README.md of the same commit, "Parse 10M PBMC": [framework, outcome, time, peak GiB], in the source's order
+export const notes10m = "Docker on a MacBook M1 Max, no GPU, one run each, each tool on its own defaults. Harmony on the donors, Leiden, marker genes for five cytokines against PBS, UMAP. CyteArc and Seurat BPCells get 4 h per step, the others 60 min. Scanpy dask reads a Zarr copy, and the conversion is not timed. Only bixverse was run at 24 GiB, a cap on the container on a 64 GB machine. Against Parse’s cell types the ARI is level (bixverse 0.36, CyteArc 0.38) and CyteArc’s clusters are purer (0.86 against 0.77 to 0.79).";
+export const bench10m = [
+  ["bixverse", "finished", "14 min", "21.3"],
+  ["bixverse, 24 GiB cap", "finished", "13 min", "21.5"],
+  ["CyteArc", "finished", "6.5 h", "20.3"],
+  ["Scanpy dask", "OOM in Leiden", "after 28 min", "45.9"],
+  ["Seurat BPCells", "OOM in Leiden", "after 3.5 h", "45.9"],
+  ["brisc", "crashed at load", "after 4 min", "-"],
+];
 // docs/results_1m.md, the 1M quality table: [side, label, the source's row, ARI, Harmony purity, UMAP purity, marker R-precision on shared genes]
 export const benchScores = [
   ["cpu", "bixverse", "bixverse-py", "0.867", "0.969", "0.973", "0.974"],
@@ -325,7 +336,7 @@ export const benchDocs = [
   ["Neighbour search against other libraries", "ann-search-rs", "https://github.com/bixverse/ann-search-rs/blob/main/docs/benchmarks_comparison.md"],
   ["Neighbour search from R", "annsearchR", "https://bixverse.github.io/annsearchR/articles/benchmarks.html"],
   ["UMAP and t-SNE, wgpu against MLX", "manifolds-rs", "https://github.com/bixverse/manifolds-rs/blob/main/docs/benchmarks_mlx.md"],
-  ["Parse 10M PBMC, in progress", "single-cell-benchmark", "https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results_10m.md"],
+  ["Parse 10M PBMC, per step, memory and scores", "single-cell-benchmark", "https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results_10m.md"],
 ];
 type Src = { repo: string; sha: string; file: string };
 export const benchSource = (t: Src) => `https://github.com/bixverse/${t.repo}/blob/${t.sha}/${t.file}`;
