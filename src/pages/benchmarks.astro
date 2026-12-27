@@ -3,9 +3,9 @@ import Base from "../layouts/Base.astro";
 import Duels from "../components/Duels.astro";
 import Bars from "../components/Bars.astro";
 import Hw from "../components/Hw.astro";
-import { bench, benchUrl, benchCommit, benchTopics, benchSizes, benchScores, benchDocs, benchSource, benchSourceLabel } from "../data/site";
+import { bench, benchUrl, benchCommit, benchTopics, benchSizes, bench10m, notes10m, benchScores, benchDocs, benchSource, benchSourceLabel } from "../data/site";
 // a figure never parts from its unit at a line end
-const nb = (t: string) => t.replace(/(\d) s\b/g, "$1\u00a0s");
+const nb = (t: string) => t.replace(/(\d) (s|min|h|GiB)\b/g, "$1\u00a0$2");
 const gpuRow = (lib: string) => /_(gpu|mlx)$/.test(lib);
 const sides = ["cpu", "gpu"] as const;
 const run = benchTopics[0], steps = benchTopics[1];
@@ -23,13 +23,14 @@ const setup = [
 ];
 ---
 
-<Base title="bixverse benchmarks" description="bixverse against Scanpy, Seurat, brisc and others on 1M cells: time, peak memory, each step and agreement with the truth, on CPU and on GPU, with sources.">
+<Base title="bixverse benchmarks" description="bixverse against Scanpy, Seurat, brisc and others on 1M and 9.7M cells: time, peak memory, each step and, at 1M, agreement with the truth, on CPU and on GPU, with sources.">
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Benchmarks</h1>
       <Hw />
       {sides.map((hw) => (
         <nav class="jump bench-jump" aria-label="Topics" data-hw={hw}>
+          {hw === "cpu" && <a href="#cells-10m">9.7M cells</a>}
           {benchTopics.filter((t) => t.hw === hw).map((t) => <a href={`#${t.id}`}>{t.head}</a>)}
           {hw === "cpu" && <><a href="#sizes">By size</a><a href="#self-knn">Neighbour search</a></>}
           <a href={`#${hw}-scores`}>Scores</a>
@@ -41,6 +42,29 @@ const setup = [
 
   {sides.map((hw) => (
     <div class="hw-side" data-hw={hw}>
+      {hw === "cpu" && (
+        <section class="bench" id="cells-10m" aria-labelledby="h-10m">
+          <div class="wrap">
+            <div class="lead wide">
+              <h2 id="h-10m">9.7 million cells</h2>
+              <p>Parse Biosciences PBMCs, one gzipped h5ad, load to UMAP and marker genes. 8 cores and a 46 GiB cap, then bixverse again under 24 GiB.</p>
+            </div>
+            <div class="tablebox scroll" tabindex="0" role="region" aria-label="9.7 million cell runs, scrolls sideways on small screens">
+              <table class="full">
+                <thead><tr><th scope="col">Framework</th><th scope="col">Outcome</th><th scope="col" class="num">Time</th><th scope="col" class="num">Peak GiB</th></tr></thead>
+                <tbody>
+                  {bench10m.map(([who, outcome, time, peak]) => <tr class={/bix/.test(who) ? "own" : undefined}><td>{who}</td><td>{outcome}</td><td class="num">{nb(time)}</td><td class="num">{peak === "-" ? "n/a" : peak}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p class="table-foot"><a href={benchSource(run)}>{benchSourceLabel(run)}</a></p>
+            <details class="fold">
+              <summary>Setup and caveats</summary>
+              <p>{nb(notes10m)}</p>
+            </details>
+          </div>
+        </section>
+      )}
       {benchTopics.filter((t) => t.hw === hw).map((t) => (
         <section class="bench" id={t.id} aria-labelledby={`h-${t.id}`}>
           <div class="wrap">
@@ -49,7 +73,7 @@ const setup = [
               <p>{t.line}</p>
             </div>
             <Bars groups={t.groups} />
-            <p class="table-foot"><a href={benchSource(t)}>{benchSourceLabel(t)}</a></p>
+            <p class="table-foot"><a href={benchSource(t)}>{benchSourceLabel(t)}</a>{t.also && <><br />9.7M: <a href={benchSource({ ...t, file: t.also })}>{benchSourceLabel({ ...t, file: t.also })}</a></>}</p>
             <details class="fold">
               <summary>Setup and caveats</summary>
               <p>{nb(t.notes)}</p>

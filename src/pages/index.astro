@@ -5,7 +5,7 @@ import Hw from "../components/Hw.astro";
 import DocCards from "../components/DocCards.astro";
 import Script from "../components/Script.astro";
 import Crab from "../components/Crab.astro";
-import { bench, benchSource, benchTopics, docs, ecosystem, toolTopics } from "../data/site";
+import { bench, bench10m, benchSource, benchTopics, docs, ecosystem, toolTopics } from "../data/site";
 
 const tagline = `From 10x files to enrichment.`;
 // The six cards of each side: [title, topic id, group, our bar, the bar beside it, its page in the docs, what that page is]. Every
@@ -25,7 +25,7 @@ const sides = [
     ["UMAP", "gpu-steps", 2, 1, 0, "api/gpu/embed/", "GPU embeddings"],
     ["nndescent search, 2.9M real cells", "gpu-knn", 1, 1, 0, "vignettes/knn_searches/", "kNN searches"],
     ["Harmony", "gpu-steps", 4, 1, 0, "api/gpu/integrate/", "GPU integration"],
-    ["Whole run", "gpu-run", 0, 1, 0, "api/gpu/", "The GPU wheel"],
+    ["Whole run", "gpu-run", 1, 1, 0, "api/gpu/", "The GPU wheel"],
   ]],
 ] as const;
 const num = (v: string) => Number(v.replace(/,/g, ""));
@@ -79,6 +79,7 @@ const source = benchSource(benchTopics[1]);
       </div>
       {views.map(({ hw, line, cards }) => (
         <div data-hw={hw}>
+          {hw === "cpu" && <p class="hw-line">9.7 million real cells in {bench10m[1][2].replace(" min", "\u00a0minutes")} under a 24&nbsp;GiB cap, on a MacBook, CPU only. <a href="/benchmarks/#cells-10m">The 10M run</a></p>}
           <p class="hw-line">{line} <a href={source}>Source</a></p>
           <ul class="versus-grid">
             {cards.map(({ t, title, page, doc, unit, rows }) => (

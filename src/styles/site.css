@@ -275,6 +275,7 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 .hw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); }
 .hw label span { min-width: 5rem; justify-content: center; font-size: 1rem; }
 .hw-line { color: var(--color-ink-2); }
+.hw-line + .hw-line { margin-top: var(--space-sm); }
 .hw-line a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 4px; }
 body:has(input[value="gpu"]:checked) [data-hw="cpu"], body:not(:has(input[value="gpu"]:checked)) [data-hw="gpu"] { display: none; }
 /* head to head cards: the two times large, a bar each on a shared scale */
