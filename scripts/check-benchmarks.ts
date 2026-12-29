@@ -162,7 +162,7 @@ const RESULT_COLUMNS: Readonly<Record<string, string>> = {
   bixverse: "bixverse-py h5ad",
   brisc: "brisc h5ad",
   Scanpy: "Scanpy h5ad",
-  "Scanpy + scbix": "Scanpy scbix h5ad",
+  "Scanpy + scbix": "Scanpy + scbix h5ad",
   CyteArc: "CyteArc h5ad",
   "omicverse, disk": "omicverse disk",
   CPU: "native CPU",
@@ -431,11 +431,11 @@ function checkLargeRun(): void {
 
   // the ARI and purity against the README sentence they come from, in order
   const expected =
-    /level on ARI \(([\d.]+) and ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(
+    /level on ARI \(([\d.]+) to ([\d.]+) and ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(
       readme.replace(/\s+/g, " "),
     );
   const actual =
-    /ARI is level \(bixverse ([\d.]+), CyteArc ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(
+    /ARI is level \(bixverse ([\d.]+) to ([\d.]+), CyteArc ([\d.]+)\).*?purer \(([\d.]+) against ([\d.]+) to ([\d.]+)\)/.exec(
       LARGE_RUN_NOTES,
     );
   compare(

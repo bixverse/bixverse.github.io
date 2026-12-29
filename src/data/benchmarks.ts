@@ -128,7 +128,7 @@ export const KNN_SOURCE: Source = {
 };
 
 /** Commit of single-cell-benchmark that every workflow figure comes from. */
-const SINGLE_CELL_COMMIT = "248038f09c659760466cf3d7c0ebcd430d1d9c9a";
+const SINGLE_CELL_COMMIT = "a83cfdba8ff5074e667873c49a4622e90418df71";
 
 /**
  * Points at a file of the single-cell-benchmark repository.
@@ -292,7 +292,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     summary:
       "Load to UMAP and marker genes. 8 cores, 24 GB, peak memory beside the time.",
     notes:
-      "Docker on a MacBook M1 Max, from h5ad except Seurat BPCells, which reads mtx. Times leave out t-SNE, peaks include it where it finished. bixverse 0.6.1 in Python, Scanpy 1.13.0, scbix 0.3.0, Seurat 6.0.1, CyteArc 1.5.0, brisc 0.3.0, omicverse 2.5.0. One run and one simulation seed, by bixverse’s author. brisc ranks markers by detection rate, without a test. Scanpy dask is faster from a Zarr copy.",
+      "Docker on a MacBook M1 Max, from h5ad except Seurat BPCells, which reads mtx. Times leave out t-SNE, peaks include it where it finished. bixverse 0.7.0 in Python, Scanpy 1.13.0, scbix 0.3.1, Seurat 6.0.1, CyteArc 1.5.0, brisc 0.3.0, omicverse 2.5.0. One run and one simulation seed, by bixverse’s author. brisc ranks markers by detection rate, without a test. Scanpy dask is faster from a Zarr copy.",
     source: singleCellSource("README.md"),
     groups: [
       {
@@ -307,7 +307,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
           { label: "brisc", seconds: "39", highlighted: false, peakGb: "16.2" },
           {
             label: "Scanpy + scbix",
-            seconds: "182",
+            seconds: "167",
             highlighted: true,
             peakGb: "23.9",
           },
@@ -351,7 +351,13 @@ export const workflowTopics: readonly WorkflowTopic[] = [
             label: "bixverse",
             seconds: "34",
             highlighted: true,
-            peakGb: "8.2",
+            peakGb: "8.1",
+          },
+          {
+            label: "Scanpy + scbix",
+            seconds: "147",
+            highlighted: true,
+            peakGb: "23.9",
           },
           {
             label: "Scanpy",
@@ -387,13 +393,13 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     title: "Step by step",
     summary: "The steps that take the time, 1M simulated cells.",
     notes:
-      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Seurat and CyteArc. Marker genes leave out brisc and omicverse, which run no test.",
+      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its readers, kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Seurat and CyteArc. Marker genes leave out brisc and omicverse, which run no test.",
     source: singleCellSource("docs/results_1m.md"),
     groups: [
       {
         name: "Neighbour graph",
         bars: [
-          { label: "bixverse", seconds: "7.3", highlighted: true },
+          { label: "bixverse", seconds: "7.7", highlighted: true },
           { label: "brisc", seconds: "14.8", highlighted: false },
           { label: "omicverse, disk", seconds: "22.9", highlighted: false },
           { label: "Scanpy + scbix", seconds: "34.6", highlighted: true },
@@ -405,9 +411,9 @@ export const workflowTopics: readonly WorkflowTopic[] = [
       {
         name: "UMAP",
         bars: [
-          { label: "bixverse", seconds: "5.4", highlighted: true },
+          { label: "bixverse", seconds: "5.6", highlighted: true },
           { label: "brisc", seconds: "6.8", highlighted: false },
-          { label: "Scanpy + scbix", seconds: "6.9", highlighted: true },
+          { label: "Scanpy + scbix", seconds: "6.7", highlighted: true },
           { label: "omicverse, disk", seconds: "78.5", highlighted: false },
           { label: "Scanpy", seconds: "112.7", highlighted: false },
           { label: "Seurat BPCells", seconds: "530.7", highlighted: false },
@@ -419,7 +425,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
         bars: [
           { label: "brisc", seconds: "1.2", highlighted: false },
           { label: "omicverse, disk", seconds: "2.9", highlighted: false },
-          { label: "bixverse", seconds: "3.3", highlighted: true },
+          { label: "bixverse", seconds: "2.9", highlighted: true },
           { label: "CyteArc", seconds: "20.4", highlighted: false },
           { label: "Scanpy", seconds: "42.0", highlighted: false },
           { label: "Seurat BPCells", seconds: "303.0", highlighted: false },
@@ -428,7 +434,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
       {
         name: "Marker genes",
         bars: [
-          { label: "bixverse", seconds: "3.5", highlighted: true },
+          { label: "bixverse", seconds: "3.6", highlighted: true },
           { label: "Scanpy + scbix", seconds: "4.6", highlighted: true },
           { label: "CyteArc", seconds: "21.8", highlighted: false },
           { label: "Scanpy", seconds: "35.1", highlighted: false },
@@ -455,33 +461,33 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     summary:
       "bixverse on the GPU against bixverse on the CPU. Loading, Leiden and marker genes stay on the CPU, so the whole run gains little.",
     notes:
-      "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Without t-SNE. Up to 1M: simulated cells, from mtx. 9.7M: Parse Biosciences PBMCs, from h5ad, with a peak footprint of 30.1 GiB on the CPU, 52.9 GiB on wgpu and 43.8 GiB on MLX. bixverse and bixverse-gpu 0.6.1. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
+      "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Without t-SNE. Up to 1M: simulated cells, from mtx. 9.7M: Parse Biosciences PBMCs, from h5ad, with a peak footprint of 30.4 GiB on the CPU, 49.0 GiB on wgpu and 42.2 GiB on MLX. bixverse and bixverse-gpu 0.7.0. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
     source: singleCellSource("docs/results_1m.md"),
     extraSource: singleCellSource("docs/results_10m.md"),
     groups: [
       {
         name: "9.7M cells",
         bars: [
-          { label: "CPU", seconds: "522", highlighted: false },
-          { label: "GPU, wgpu", seconds: "472", highlighted: true },
-          { label: "GPU, MLX", seconds: "450", highlighted: true },
+          { label: "CPU", seconds: "520", highlighted: false },
+          { label: "GPU, wgpu", seconds: "493", highlighted: true },
+          { label: "GPU, MLX", seconds: "448", highlighted: true },
         ],
       },
       {
         name: "1M cells",
         bars: [
-          { label: "CPU", seconds: "37", highlighted: false, peakGb: "8.8" },
+          { label: "CPU", seconds: "38", highlighted: false, peakGb: "8.8" },
           {
             label: "GPU, wgpu",
-            seconds: "34",
+            seconds: "32",
             highlighted: true,
-            peakGb: "14.3",
+            peakGb: "12.6",
           },
           {
             label: "GPU, MLX",
-            seconds: "32",
+            seconds: "31",
             highlighted: true,
-            peakGb: "13.0",
+            peakGb: "14.3",
           },
         ],
       },
@@ -491,15 +497,15 @@ export const workflowTopics: readonly WorkflowTopic[] = [
           { label: "CPU", seconds: "19", highlighted: false, peakGb: "5.5" },
           {
             label: "GPU, wgpu",
-            seconds: "17",
+            seconds: "16",
             highlighted: true,
-            peakGb: "6.9",
+            peakGb: "7.5",
           },
           {
             label: "GPU, MLX",
             seconds: "15",
             highlighted: true,
-            peakGb: "7.1",
+            peakGb: "7.5",
           },
         ],
       },
@@ -511,9 +517,9 @@ export const workflowTopics: readonly WorkflowTopic[] = [
             label: "GPU, wgpu",
             seconds: "5",
             highlighted: true,
-            peakGb: "2.6",
+            peakGb: "2.5",
           },
-          { label: "GPU, MLX", seconds: "5", highlighted: true, peakGb: "2.9" },
+          { label: "GPU, MLX", seconds: "5", highlighted: true, peakGb: "2.7" },
         ],
       },
     ],
@@ -531,33 +537,33 @@ export const workflowTopics: readonly WorkflowTopic[] = [
       {
         name: "t-SNE",
         bars: [
-          { label: "CPU", seconds: "104.6", highlighted: false },
-          { label: "GPU, wgpu", seconds: "25.7", highlighted: true },
-          { label: "GPU, MLX", seconds: "25.6", highlighted: true },
+          { label: "CPU", seconds: "107.5", highlighted: false },
+          { label: "GPU, wgpu", seconds: "24.2", highlighted: true },
+          { label: "GPU, MLX", seconds: "24.4", highlighted: true },
         ],
       },
       {
         name: "Neighbour graph",
         bars: [
-          { label: "CPU", seconds: "6.9", highlighted: false },
-          { label: "GPU, wgpu", seconds: "4.4", highlighted: true },
-          { label: "GPU, MLX", seconds: "4.1", highlighted: true },
+          { label: "CPU", seconds: "7.0", highlighted: false },
+          { label: "GPU, wgpu", seconds: "4.3", highlighted: true },
+          { label: "GPU, MLX", seconds: "4.2", highlighted: true },
         ],
       },
       {
         name: "UMAP",
         bars: [
-          { label: "CPU", seconds: "4.9", highlighted: false },
-          { label: "GPU, wgpu", seconds: "2.7", highlighted: true },
-          { label: "GPU, MLX", seconds: "2.6", highlighted: true },
+          { label: "CPU", seconds: "5.1", highlighted: false },
+          { label: "GPU, wgpu", seconds: "2.9", highlighted: true },
+          { label: "GPU, MLX", seconds: "2.7", highlighted: true },
         ],
       },
       {
         name: "Fast clustering",
         bars: [
-          { label: "CPU", seconds: "2.9", highlighted: false },
-          { label: "GPU, wgpu", seconds: "1.2", highlighted: true },
-          { label: "GPU, MLX", seconds: "1.3", highlighted: true },
+          { label: "CPU", seconds: "3.0", highlighted: false },
+          { label: "GPU, wgpu", seconds: "1.3", highlighted: true },
+          { label: "GPU, MLX", seconds: "1.4", highlighted: true },
         ],
       },
       {
@@ -632,9 +638,9 @@ export const sizeResults: readonly SizeResult[] = [
   {
     label: "Scanpy + scbix",
     sourceRow: "Scanpy + scbix",
-    seconds100k: "41",
-    seconds500k: "97",
-    seconds1m: "182",
+    seconds100k: "39",
+    seconds500k: "90",
+    seconds1m: "167",
     peakGb: "23.9",
   },
   {
@@ -696,16 +702,16 @@ export const sizeResults: readonly SizeResult[] = [
 ];
 
 export const LARGE_RUN_NOTES =
-  "Docker on a MacBook M1 Max, no GPU, one run each, each tool on its own defaults. Harmony on the donors, Leiden, marker genes for five cytokines against PBS, UMAP. CyteArc and Seurat BPCells get 4 h per step, the others 60 min. Scanpy dask reads a Zarr copy, and the conversion is not timed. Only bixverse was run at 24 GiB, a cap on the container on a 64 GB machine. Against Parse’s cell types the ARI is level (bixverse 0.36, CyteArc 0.38) and CyteArc’s clusters are purer (0.86 against 0.77 to 0.79).";
+  "Docker on a MacBook M1 Max, no GPU, one run each, each tool on its own defaults. Harmony on the donors, Leiden, marker genes for five cytokines against PBS, UMAP. CyteArc and Seurat BPCells get 4 h per step, the others 60 min. Scanpy dask reads a Zarr copy, and the conversion is not timed. Only bixverse was run at 24 GiB, a cap on the container on a 64 GB machine. Against Parse’s cell types the ARI is level (bixverse 0.36 to 0.39, CyteArc 0.38) and CyteArc’s clusters are purer (0.86 against 0.74 to 0.79).";
 
 /** README.md, "Parse 10M PBMC", in the source's order. */
 export const largeRunResults: readonly LargeRunResult[] = [
-  { label: "bixverse", outcome: "finished", time: "14 min", peakGib: "21.3" },
+  { label: "bixverse", outcome: "finished", time: "14 min", peakGib: "22.1" },
   {
     label: "bixverse, 24 GiB cap",
     outcome: "finished",
     time: "13 min",
-    peakGib: "21.5",
+    peakGib: "21.9",
   },
   { label: "CyteArc", outcome: "finished", time: "6.5 h", peakGib: "20.3" },
   {
@@ -734,10 +740,10 @@ export const scoreResults: readonly ScoreResult[] = [
     hardware: "cpu",
     label: "bixverse",
     sourceRow: "bixverse-py",
-    ari: "0.867",
+    ari: "0.793",
     harmonyPurity: "0.969",
-    umapPurity: "0.973",
-    markerPrecision: "0.974",
+    umapPurity: "0.974",
+    markerPrecision: "0.975",
   },
   {
     hardware: "cpu",
@@ -752,10 +758,10 @@ export const scoreResults: readonly ScoreResult[] = [
     hardware: "cpu",
     label: "Scanpy + scbix",
     sourceRow: "Scanpy + scbix",
-    ari: "0.964",
+    ari: "0.963",
     harmonyPurity: "0.956",
     umapPurity: "0.965",
-    markerPrecision: "0.974",
+    markerPrecision: "0.975",
   },
   {
     hardware: "cpu",
@@ -773,7 +779,7 @@ export const scoreResults: readonly ScoreResult[] = [
     ari: "0.688",
     harmonyPurity: "0.947",
     umapPurity: "0.955",
-    markerPrecision: "0.974",
+    markerPrecision: "0.976",
   },
   {
     hardware: "cpu",
@@ -806,28 +812,28 @@ export const scoreResults: readonly ScoreResult[] = [
     hardware: "gpu",
     label: "CPU",
     sourceRow: "bixverse-py",
-    ari: "0.867",
+    ari: "0.793",
     harmonyPurity: "0.969",
-    umapPurity: "0.973",
-    markerPrecision: "0.974",
+    umapPurity: "0.974",
+    markerPrecision: "0.975",
   },
   {
     hardware: "gpu",
     label: "GPU, wgpu",
     sourceRow: "bixverse-py wgpu (native)",
-    ari: "0.878",
+    ari: "0.807",
     harmonyPurity: "0.969",
     umapPurity: "0.973",
-    markerPrecision: "0.974",
+    markerPrecision: "0.975",
   },
   {
     hardware: "gpu",
     label: "GPU, MLX",
     sourceRow: "bixverse-py MLX (native)",
-    ari: "0.868",
+    ari: "0.788",
     harmonyPurity: "0.969",
     umapPurity: "0.973",
-    markerPrecision: "0.974",
+    markerPrecision: "0.975",
   },
 ];
 
