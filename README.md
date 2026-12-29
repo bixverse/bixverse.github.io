@@ -7,8 +7,9 @@
 The website of the [bixverse](https://github.com/bixverse) organisation:
 
 - Install commands for Python, R and Rust
-- A worked single-cell pipeline
-- The packages, each linking to its docs
+- One single-cell script from a 10x file to annotated cells, in Python and in R
+- The packages: single cell, vector search, embeddings, differential expression,
+  enrichment and networks, each linking to its docs
 - CPU and GPU benchmarks, up to 9.7M cells
 
 ## Development
