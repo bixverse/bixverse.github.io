@@ -2,7 +2,7 @@ dist/
 .astro/
 .claude/
 package-lock.json
-benchmarks/
+/benchmarks/
 *.md
 *.css
 *.yml

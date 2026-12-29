@@ -1,7 +1,7 @@
 ---
 import "../styles/site.css";
 import Crab from "../components/Crab.astro";
-import { org } from "../data/site";
+import { ORGANISATION_URL } from "../data/links.ts";
 interface Props {
   title: string;
   description: string;
@@ -139,7 +139,7 @@ const here = Astro.url.pathname;
             ))}
           </div>
         </details>
-        <a href={org}>GitHub</a>
+        <a href={ORGANISATION_URL}>GitHub</a>
       </nav>
       <details class="nav-menu">
         <summary>Menu</summary>
@@ -154,7 +154,7 @@ const here = Astro.url.pathname;
               Benchmarks: {label.toLowerCase()}
             </a>
           ))}
-          <a href={org}>GitHub</a>
+          <a href={ORGANISATION_URL}>GitHub</a>
         </nav>
       </details>
       <div class="nav-tools js-only">
@@ -305,16 +305,14 @@ const here = Astro.url.pathname;
             });
             // as in Cmd.astro: a flag or a hyphenated name stays on one line
             out.replaceChildren(
-              ...t.dataset
-                .cmd!.split(/(--\S+|\w+(?:-\w+)+)/)
-                .map((s, i) =>
-                  i % 2
-                    ? Object.assign(document.createElement("span"), {
-                        className: "flag",
-                        textContent: s,
-                      })
-                    : s,
-                ),
+              ...t.dataset.cmd!.split(/(--\S+|\w+(?:-\w+)+)/).map((s, i) =>
+                i % 2
+                  ? Object.assign(document.createElement("span"), {
+                      className: "flag",
+                      textContent: s,
+                    })
+                  : s,
+              ),
             );
             panel.setAttribute("aria-labelledby", t.id);
             if (focus) t.focus();

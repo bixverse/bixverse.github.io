@@ -1,18 +1,32 @@
 ---
-import Base from "../layouts/Base.astro";
 import Cmd from "../components/Cmd.astro";
 import DocCards from "../components/DocCards.astro";
 import Stack from "../components/Stack.astro";
-import { ecosystem, start } from "../data/site";
+import { ecosystem, startPicks, type Project } from "../data/ecosystem.ts";
+import Base from "../layouts/Base.astro";
 
-const all = ecosystem.flatMap((g) => g.rows);
-const picks = start.map(([ask, name, say, cmd]) => ({
-  ask,
-  say,
-  cmd,
-  ...all.find((r) => r.name === name)!,
+const projects = ecosystem.flatMap((group) => group.projects);
+
+/** Finds a project of the ecosystem; throws if there is none by that name. */
+function findProject(name: string): Project {
+  const project = projects.find((candidate) => candidate.name === name);
+  if (!project) throw new Error(`No project "${name}" in the ecosystem`);
+  return project;
+}
+
+/** Turns a heading into an anchor. */
+function toAnchor(heading: string): string {
+  return heading.toLowerCase().replace(/[^a-z]+/g, "-");
+}
+
+const picks = startPicks.map((pick) => ({
+  ...pick,
+  project: findProject(pick.project),
 }));
-const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+const groups = ecosystem.map((group) => ({
+  ...group,
+  anchor: toAnchor(group.title),
+}));
 ---
 
 <Base
@@ -27,8 +41,8 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
       </p>
       <nav class="jump" aria-label="On this page">
         <a href="#start-here">Start here</a>
-        {ecosystem.map((g) => (
-          <a href={`#${id(g.title)}`}>{g.title}</a>
+        {groups.map(({ anchor, title }) => (
+          <a href={`#${anchor}`}>{title}</a>
         ))}
         <a href="#workspace">Inside bixverse-rs</a>
       </nav>
@@ -39,18 +53,20 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
     <div class="wrap stackup">
       <h2 id="start-here">Start here</h2>
       <ul class="doc-grid">
-        {picks.map((p, i) => (
+        {picks.map(({ question, answer, command, project }, i) => (
           <li class="doc">
-            <h3>{p.ask}</h3>
-            <p>{p.say}</p>
+            <h3>{question}</h3>
+            <p>{answer}</p>
             <Cmd
               id={`cmd-pick-${i}`}
-              cmd={p.cmd}
-              what={`the command for "${p.ask}"`}
+              cmd={command}
+              what={`the command for "${question}"`}
             />
             <p class="reg">
-              <a href={p.docs}>Docs</a>
-              {p.docs !== p.repo && <a href={p.repo}>GitHub</a>}
+              <a href={project.docsUrl}>Docs</a>
+              {project.docsUrl !== project.repoUrl && (
+                <a href={project.repoUrl}>GitHub</a>
+              )}
             </p>
           </li>
         ))}
@@ -58,14 +74,11 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
     </div>
   </section>
 
-  {ecosystem.map((group, g) => (
-    <section
-      class={g % 2 ? "group alt" : "group"}
-      aria-labelledby={id(group.title)}
-    >
+  {groups.map(({ anchor, title, projects }, i) => (
+    <section class={i % 2 ? "group alt" : "group"} aria-labelledby={anchor}>
       <div class="wrap stackup">
-        <h2 id={id(group.title)}>{group.title}</h2>
-        <DocCards rows={group.rows} />
+        <h2 id={anchor}>{title}</h2>
+        <DocCards projects={projects} />
       </div>
     </section>
   ))}

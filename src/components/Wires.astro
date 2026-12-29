@@ -1,0 +1,31 @@
+---
+/** The lines across one gap of the crate diagram. */
+import type { Wire } from "../lib/crate-diagram.ts";
+
+interface Props {
+  wires: readonly Wire[];
+}
+
+const { wires } = Astro.props;
+
+/** Centre of a column; the view box is two units per column. */
+function columnCentre(column: number): number {
+  return 2 * column + 1;
+}
+---
+
+<svg
+  class="wires"
+  viewBox="0 0 6 1"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  {wires.map(({ fromColumn, toColumn }) => (
+    <line
+      x1={columnCentre(fromColumn)}
+      y1="0"
+      x2={columnCentre(toColumn)}
+      y2="1"
+    />
+  ))}
+</svg>

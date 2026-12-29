@@ -1,14 +1,19 @@
 ---
+/** One command with a copy button. */
+import { splitCommand } from "../lib/text.ts";
+
 interface Props {
   id: string;
   cmd: string;
+  /** What gets copied, for screen readers. */
   what: string;
 }
+
 const { id, cmd, what } = Astro.props;
 ---
 
 <div class="cmd">
-  <pre tabindex="0"><code id={id}>{cmd.split(/(--\S+|\w+(?:-\w+)+)/).map((t, i) => (i % 2 ? <span class="flag">{t}</span> : t))}</code></pre>
+  <pre tabindex="0"><code id={id}>{splitCommand(cmd).map(({ text, unbroken }) => (unbroken ? <span class="flag">{text}</span> : text))}</code></pre>
   <button class="copy js-only" type="button" data-copy={id}>
     <span data-copy-label aria-live="polite">
       Copy

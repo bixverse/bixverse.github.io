@@ -1,0 +1,37 @@
+---
+/** Whole run times by number of cells. */
+import { sizeResults } from "../data/benchmarks.ts";
+import { isOurs } from "../lib/benchmarks.ts";
+import ScrollTable from "./ScrollTable.astro";
+---
+
+<ScrollTable label="Seconds by number of cells">
+  <thead>
+    <tr>
+      <th scope="col">Framework</th>
+      <th scope="col" class="num">
+        100k
+      </th>
+      <th scope="col" class="num">
+        500k
+      </th>
+      <th scope="col" class="num">
+        1M
+      </th>
+      <th scope="col" class="num mem">
+        Peak GB, 1M
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {sizeResults.map((result) => (
+      <tr class={isOurs(result.label) ? "own" : undefined}>
+        <td>{result.label}</td>
+        <td class="num">{result.seconds100k}</td>
+        <td class="num">{result.seconds500k}</td>
+        <td class="num">{result.seconds1m}</td>
+        <td class="num mem">{result.peakGb ?? "n/a"}</td>
+      </tr>
+    ))}
+  </tbody>
+</ScrollTable>

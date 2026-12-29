@@ -1,0 +1,26 @@
+---
+/** One cell of the crate diagram: a crate, a line through, or a gap. */
+import { crates } from "../data/crates.ts";
+import { WIRE_CELL } from "../lib/crate-diagram.ts";
+
+interface Props {
+  /** A crate's name, "|" for a line or an empty string for a gap. */
+  name: string;
+}
+
+const { name } = Astro.props;
+const crate = crates[name];
+const dependencies = crate?.buildsOn
+  .map((dependency) => dependency.replace("bixverse-", ""))
+  .join(" and ");
+---
+
+{crate ? (
+  <li>
+    <code>{name}</code>
+    <span>{crate.summary}</span>
+    {dependencies && <span class="on">Builds on {dependencies}</span>}
+  </li>
+) : (
+  <li class={name === WIRE_CELL ? "wire" : "gap"} aria-hidden="true"></li>
+)}

@@ -1,0 +1,32 @@
+---
+/** How each framework fared on the 9.7M cells. */
+import { largeRunResults } from "../data/benchmarks.ts";
+import { isOurs } from "../lib/benchmarks.ts";
+import { keepUnits } from "../lib/text.ts";
+import ScrollTable from "./ScrollTable.astro";
+---
+
+<ScrollTable label="9.7 million cell runs">
+  <thead>
+    <tr>
+      <th scope="col">Framework</th>
+      <th scope="col">Outcome</th>
+      <th scope="col" class="num">
+        Time
+      </th>
+      <th scope="col" class="num">
+        Peak GiB
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {largeRunResults.map(({ label, outcome, time, peakGib }) => (
+      <tr class={isOurs(label) ? "own" : undefined}>
+        <td>{label}</td>
+        <td>{outcome}</td>
+        <td class="num">{keepUnits(time)}</td>
+        <td class="num">{peakGib ?? "n/a"}</td>
+      </tr>
+    ))}
+  </tbody>
+</ScrollTable>

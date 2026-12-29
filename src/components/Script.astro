@@ -1,6 +1,15 @@
 ---
-import { script, scriptInstall, hl } from "../data/site";
-const text = script.map(([, line]) => line).join("\n");
+/** The six call example script with a copy button. */
+import { SCRIPT_INSTALL, scriptLines } from "../data/install.ts";
+import { highlightCode } from "../lib/highlight.ts";
+import CopyIcon from "./CopyIcon.astro";
+
+const text = scriptLines.map((line) => line.code).join("\n");
+const lines = scriptLines.map(({ code, note }) => ({
+  className: note ? "ln call" : "ln",
+  // an empty line keeps its height through the space
+  html: `${highlightCode(code) || " "}\n`,
+}));
 ---
 
 <figure
@@ -10,21 +19,10 @@ const text = script.map(([, line]) => line).join("\n");
 >
   <figcaption>
     <code id="script-install" tabindex="0">
-      {scriptInstall}
+      {SCRIPT_INSTALL}
     </code>
     <button class="copy js-only" type="button" data-copy="script-src">
-      <svg
-        viewBox="0 0 16 16"
-        width="16"
-        height="16"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
-        <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
-        <path d="M10.5 3.5v-1h-8v8h1"></path>
-      </svg>
+      <CopyIcon />
       <span data-copy-label aria-live="polite">
         Copy script
       </span>
@@ -34,7 +32,7 @@ const text = script.map(([, line]) => line).join("\n");
     tabindex="0"
     id="script-src"
     data-text={text}
-  ><code>{script.map(([note, line]) => (
-    <span class={note ? "ln call" : "ln"} set:html={(hl(line) || " ") + "\n"} />
+  ><code>{lines.map(({ className, html }) => (
+    <span class={className} set:html={html} />
   ))}</code></pre>
 </figure>

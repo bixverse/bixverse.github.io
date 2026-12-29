@@ -1,17 +1,20 @@
 ---
-import Base from "../layouts/Base.astro";
 import Cmd from "../components/Cmd.astro";
+import CopyIcon from "../components/CopyIcon.astro";
 import Script from "../components/Script.astro";
-import { installs, docs, hl } from "../data/site";
+import { installs } from "../data/install.ts";
+import { docs } from "../data/links.ts";
+import Base from "../layouts/Base.astro";
+import { highlightCode } from "../lib/highlight.ts";
 
 const extras = [
-  ["bixverse[embed]", "UMAP, t‑SNE, PHATE (manifolds-rs)"],
-  ["bixverse[plots]", "bv.pl plots (matplotlib)"],
-  ["bixverse[gpu]", "the bixverse-gpu wheel"],
-  ["bixverse[sparse]", "scipy, for the scipy_csr exports"],
-  ["bixverse[torch]", "torch, for bixverse.nn"],
+  { name: "bixverse[embed]", adds: "UMAP, t‑SNE, PHATE (manifolds-rs)" },
+  { name: "bixverse[plots]", adds: "bv.pl plots (matplotlib)" },
+  { name: "bixverse[gpu]", adds: "the bixverse-gpu wheel" },
+  { name: "bixverse[sparse]", adds: "scipy, for the scipy_csr exports" },
+  { name: "bixverse[torch]", adds: "torch, for bixverse.nn" },
 ];
-const rPipeline = `pipeline <- sc_pipeline() %>>%
+const R_PIPELINE = `pipeline <- sc_pipeline() %>>%
   step_hvg_sc(hvg_no = 2000L) %>>%
   step_pca_sc(no_pcs = 20L) %>>%
   step_harmony_sc(batch_column = "plate") %>>%
@@ -19,14 +22,15 @@ const rPipeline = `pipeline <- sc_pipeline() %>>%
   step_clusters_sc(res = 0.5)
 
 sc_object <- apply_pipeline(pipeline, sc_object)`;
-const rustToml = `[dependencies]
+const RUST_TOML = `[dependencies]
 bixverse-rs = { version = "0.15", features = ["single-cell", "h5"] }`;
-const rustUse = `use bixverse_rs::prelude::*;`;
+const RUST_USE = `use bixverse_rs::prelude::*;`;
+const rustHtml = `${highlightCode(RUST_TOML)}\n\n${highlightCode(RUST_USE)}`;
 const skills = [
-  ["bixverse", "bixverse", "R"],
-  ["bixverse-gpu", "bixverse.gpu", "R"],
-  ["bixverse-python", "bixverse", "Python"],
-  ["genewalkr", "genewalkR", "R"],
+  { name: "bixverse", project: "bixverse", language: "R" },
+  { name: "bixverse-gpu", project: "bixverse.gpu", language: "R" },
+  { name: "bixverse-python", project: "bixverse", language: "Python" },
+  { name: "genewalkr", project: "genewalkR", language: "R" },
 ];
 ---
 
@@ -52,17 +56,17 @@ const skills = [
         <h2 id="h-python">Python</h2>
         <Cmd
           id="cmd-python"
-          cmd={installs[0].cmd}
+          cmd={installs.python.command}
           what="the Python install command"
         />
         <p>Extras:</p>
         <dl class="extras">
-          {extras.map(([k, v]) => (
+          {extras.map(({ name, adds }) => (
             <>
               <dt>
-                <code>{k}</code>
+                <code>{name}</code>
               </dt>
-              <dd>{v}</dd>
+              <dd>{adds}</dd>
             </>
           ))}
         </dl>
@@ -83,7 +87,7 @@ const skills = [
     <div class="wrap split">
       <div class="lead">
         <h2 id="h-r">R</h2>
-        <Cmd id="cmd-r" cmd={installs[1].cmd} what="the R install command" />
+        <Cmd id="cmd-r" cmd={installs.r.command} what="the R install command" />
         <p>
           Uses <a href="https://pak.r-lib.org/">pak</a>. Pre-built on macOS and
           Windows; on Linux it builds from source and needs Rust.
@@ -105,24 +109,16 @@ const skills = [
         <figcaption>
           <span>Pipeline</span>
           <button class="copy js-only" type="button" data-copy="r-src">
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
-              <path d="M10.5 3.5v-1h-8v8h1"></path>
-            </svg>
+            <CopyIcon />
             <span data-copy-label aria-live="polite">
               Copy pipeline
             </span>
           </button>
         </figcaption>
-        <pre tabindex="0" id="r-src"><code set:html={hl(rPipeline)} /></pre>
+        <pre
+          tabindex="0"
+          id="r-src"
+        ><code set:html={highlightCode(R_PIPELINE)} /></pre>
       </figure>
     </div>
   </section>
@@ -133,7 +129,7 @@ const skills = [
         <h2 id="h-rust">Rust</h2>
         <Cmd
           id="cmd-rust"
-          cmd={installs[2].cmd}
+          cmd={installs.rust.command}
           what="the Rust install command"
         />
         <p class="links">
@@ -150,18 +146,7 @@ const skills = [
         <figcaption>
           <span>Cargo.toml, then the import</span>
           <button class="copy js-only" type="button" data-copy="rust-src">
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
-              <path d="M10.5 3.5v-1h-8v8h1"></path>
-            </svg>
+            <CopyIcon />
             <span data-copy-label aria-live="polite">
               Copy dependency
             </span>
@@ -170,8 +155,8 @@ const skills = [
         <pre
           tabindex="0"
           id="rust-src"
-          data-text={rustToml}
-        ><code set:html={hl(rustToml) + "\n\n" + hl(rustUse)} /></pre>
+          data-text={RUST_TOML}
+        ><code set:html={rustHtml} /></pre>
       </figure>
     </div>
   </section>
@@ -182,7 +167,7 @@ const skills = [
         <h2 id="h-skills">Agent skills</h2>
         <Cmd
           id="cmd-skills"
-          cmd={installs[3].cmd}
+          cmd={installs.skills.command}
           what="the agent skills command"
         />
         <p>Teach a coding agent the bixverse and genewalkR APIs.</p>
@@ -200,11 +185,11 @@ const skills = [
         </p>
       </div>
       <ul class="index" aria-label="Skills in the repository">
-        {skills.map(([s, p, l]) => (
+        {skills.map(({ name, project, language }) => (
           <li>
-            <code class="name">{s}</code>
+            <code class="name">{name}</code>
             <span class="what">
-              {p} in {l}
+              {project} in {language}
             </span>
           </li>
         ))}

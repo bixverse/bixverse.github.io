@@ -1,17 +1,17 @@
 ---
-import Base from "../layouts/Base.astro";
+import Cmd from "../components/Cmd.astro";
+import { docs } from "../data/links.ts";
+import { PIPELINE_RUN, pipelineNotes } from "../data/pipeline-notes.ts";
 import source from "../data/pipeline.py?raw";
-import { docs, esc, hl, steps, stepsRun } from "../data/site";
-const parts = source
-  .trim()
-  .split(/^# %% /m)
-  .slice(1)
-  .map((p) => {
-    const at = p.indexOf("\n");
-    return [p.slice(0, at), p.slice(at + 1).trim()];
-  });
-for (const [name] of parts)
-  if (!steps[name]) throw new Error(`no note for the step ${name}`);
+import Base from "../layouts/Base.astro";
+import { escapeHtml, highlightCode } from "../lib/highlight.ts";
+import { parseSteps } from "../lib/pipeline.ts";
+
+const steps = parseSteps(source, pipelineNotes).map((step) => ({
+  title: step.title,
+  codeHtml: highlightCode(step.code),
+  noteHtml: escapeHtml(step.note).replace(/`([^`]+)`/g, "<code>$1</code>"),
+}));
 ---
 
 <Base
@@ -22,17 +22,13 @@ for (const [name] of parts)
     <div class="wrap">
       <h1>Full pipeline</h1>
       <p class="lede">
-        From a 10x h5 file to annotated cells, run on {stepsRun}.
+        From a 10x h5 file to annotated cells, run on {PIPELINE_RUN}.
       </p>
-      <div class="cmd">
-        <pre tabindex="0"><code id="pipe-install">uv pip install "bixverse[embed]"</code></pre>
-        <button class="copy js-only" type="button" data-copy="pipe-install">
-          <span data-copy-label aria-live="polite">
-            Copy
-          </span>
-          <span class="sr"> the install command</span>
-        </button>
-      </div>
+      <Cmd
+        id="pipe-install"
+        cmd='uv pip install "bixverse[embed]"'
+        what="the install command"
+      />
       <button class="btn-line js-only" type="button" data-copy="pipe-all">
         <span data-copy-label aria-live="polite">
           Copy the whole script
@@ -42,20 +38,18 @@ for (const [name] of parts)
     </div>
   </header>
 
-  {parts.map(([name, code], n) => (
+  {steps.map(({ title, codeHtml, noteHtml }, i) => (
     <section
-      class={n % 2 ? "lang step" : "lang step alt"}
-      aria-labelledby={`step-${n}`}
+      class={i % 2 ? "lang step" : "lang step alt"}
+      aria-labelledby={`step-${i}`}
     >
       <div class="wrap split">
         <div class="lead">
-          <h2 id={`step-${n}`}>{name}</h2>
-          <p
-            set:html={esc(steps[name]).replace(/`([^`]+)`/g, "<code>$1</code>")}
-          />
+          <h2 id={`step-${i}`}>{title}</h2>
+          <p set:html={noteHtml} />
         </div>
-        <figure class="code" data-slot="code" aria-label={`Code: ${name}`}>
-          <pre tabindex="0"><code set:html={hl(code)} /></pre>
+        <figure class="code" data-slot="code" aria-label={`Code: ${title}`}>
+          <pre tabindex="0"><code set:html={codeHtml} /></pre>
         </figure>
       </div>
     </section>
@@ -65,7 +59,7 @@ for (const [name] of parts)
     <div class="wrap stackup">
       <h2 id="h-next">Go further</h2>
       <p class="links">
-        <a class="more" href={docs.python + "vignettes/pbmc_single_cell/"}>
+        <a class="more" href={`${docs.python}vignettes/pbmc_single_cell/`}>
           The same steps with plots, in Python
         </a>
         <a
