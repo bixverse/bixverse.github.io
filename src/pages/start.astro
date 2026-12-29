@@ -23,7 +23,7 @@ const R_PIPELINE = `pipeline <- sc_pipeline() %>>%
 
 sc_object <- apply_pipeline(pipeline, sc_object)`;
 const RUST_TOML = `[dependencies]
-bixverse-rs = { version = "0.15", features = ["single-cell", "h5"] }`;
+bixverse-rs = { version = "0.16", features = ["single-cell", "h5"] }`;
 const RUST_USE = `use bixverse_rs::prelude::*;`;
 const rustHtml = `${highlightCode(RUST_TOML)}\n\n${highlightCode(RUST_USE)}`;
 const skills = [

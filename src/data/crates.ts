@@ -8,7 +8,7 @@ export interface Crate {
   buildsOn: readonly string[];
 }
 
-/** The "Crates" table of the bixverse-rs README, version 0.15.0. */
+/** The "Crates" table of the bixverse-rs README, version 0.16.1. */
 export const crates: Readonly<Record<string, Crate>> = {
   "bixverse-atac": { summary: "Single-cell ATAC", buildsOn: ["bixverse-sc"] },
   "bixverse-mlx": {
