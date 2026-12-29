@@ -135,36 +135,6 @@ export const toolTopics: readonly ToolTopic[] = [
     ],
   },
   {
-    id: "palantir",
-    title: "Palantir",
-    summary:
-      "Pseudotime from the same 50 PCs, beside Palantir 1.4.6. Real CD34+ bone marrow, 8 threads.",
-    notes:
-      "AMD Ryzen AI 7 450, bixverse 0.6.1, 2026-12-23. The median of five repeats, from the second of two runs. The pseudotimes agree (Spearman 0.999). In the larger set both find 5 end states; in the smaller one bixverse finds 2 and Palantir 2 or 3. Fate probabilities are not compared.",
-    source: {
-      repo: "bixverse.github.io",
-      sha: "main",
-      file: "benchmarks/palantir/README.md",
-    },
-    docs: { url: `${docs.python}api/traj/`, label: "bv.traj API" },
-    groups: [
-      {
-        name: "12,046 cells",
-        bars: [
-          { label: "bixverse", seconds: "0.65", highlighted: true },
-          { label: "Palantir", seconds: "2.70", highlighted: false },
-        ],
-      },
-      {
-        name: "5,780 cells",
-        bars: [
-          { label: "bixverse", seconds: "0.34", highlighted: true },
-          { label: "Palantir", seconds: "1.21", highlighted: false },
-        ],
-      },
-    ],
-  },
-  {
     id: "copy-number",
     title: "Copy number",
     summary:

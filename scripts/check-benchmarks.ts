@@ -5,8 +5,6 @@
  * Usage: npm run check:benchmarks. Needs network; exits 1 on any mismatch.
  */
 
-import { readFileSync } from "node:fs";
-
 import {
   KNN_SOURCE,
   LARGE_RUN_NOTES,
@@ -96,16 +94,13 @@ function compareProse(where: string, sentence: string, source: string): void {
 /////////////
 
 /**
- * Reads a source file, from GitHub or, for our own runs, from this repository.
+ * Reads a source file from GitHub.
  *
  * @param source - The pinned file.
  * @returns Its text.
  * @throws If GitHub does not have it.
  */
 async function readSource(source: Source): Promise<string> {
-  if (source.repo === "bixverse.github.io") {
-    return readFileSync(new URL(`../${source.file}`, import.meta.url), "utf8");
-  }
   const url = `https://raw.githubusercontent.com/bixverse/${source.repo}/${source.sha}/${source.file}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${response.status} for ${url}`);
@@ -128,12 +123,11 @@ const [readme, results1m, results10m, knn] = await Promise.all([
   readSource(singleCellSource("docs/results_10m.md")),
   readSource(KNN_SOURCE),
 ]);
-const [sanity, bonsai, milk, copyNumber, palantir, nebula] = await Promise.all([
+const [sanity, bonsai, milk, copyNumber, nebula] = await Promise.all([
   readToolSource("sanity"),
   readToolSource("bonsai"),
   readToolSource("milk"),
   readToolSource("copy-number"),
-  readToolSource("palantir"),
   readToolSource("nebula"),
 ]);
 
@@ -317,13 +311,6 @@ function lookUpCopyNumber(group: string, label: string): SourceFigures {
   };
 }
 
-/** Palantir: the second of our two runs. */
-function lookUpPalantir(group: string, label: string): SourceFigures {
-  const table = from(palantir, "## Run 2");
-  const row = rowStartingWith(table, firstWord(group), label.toLowerCase());
-  return { seconds: row[2] };
-}
-
 /** NEBULA: the changelog gives all eight figures in one sentence. */
 function lookUpNebula(group: string, label: string): SourceFigures {
   const match =
@@ -347,7 +334,6 @@ const LOOKUPS: Readonly<Record<string, Lookup>> = {
   bonsai: lookUpBonsai,
   milk: lookUpMilk,
   "copy-number": lookUpCopyNumber,
-  palantir: lookUpPalantir,
   nebula: lookUpNebula,
 };
 
@@ -359,7 +345,6 @@ const PROSE_SOURCES: Readonly<Record<string, string>> = {
   "bonsai-rs": bonsai,
   "milk-rs": milk,
   "cnv-sc-rs": copyNumber,
-  "bixverse.github.io": palantir,
   "edge-rs": nebula,
 };
 
