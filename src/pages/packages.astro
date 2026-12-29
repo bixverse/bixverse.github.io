@@ -2,17 +2,9 @@
 import Cmd from "../components/Cmd.astro";
 import DocCards from "../components/DocCards.astro";
 import Stack from "../components/Stack.astro";
-import { ecosystem, startPicks, type Project } from "../data/ecosystem.ts";
+import { ecosystem, startPicks } from "../data/ecosystem.ts";
 import Base from "../layouts/Base.astro";
-
-const projects = ecosystem.flatMap((group) => group.projects);
-
-/** Finds a project of the ecosystem; throws if there is none by that name. */
-function findProject(name: string): Project {
-  const project = projects.find((candidate) => candidate.name === name);
-  if (!project) throw new Error(`No project "${name}" in the ecosystem`);
-  return project;
-}
+import { findProject } from "../lib/ecosystem.ts";
 
 /** Turns a heading into an anchor. */
 function toAnchor(heading: string): string {

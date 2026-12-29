@@ -386,6 +386,7 @@ thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted
 .doc:has(h3 a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .doc:hover h3 a { color: var(--color-accent-text); }
 .doc p { color: var(--color-ink-2); }
+.doc .langs { font-size: var(--text-sm); color: var(--color-ink); }
 .doc .reg { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin-top: auto; font-size: var(--text-sm); }
 .doc .reg a { position: relative; display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: var(--color-edge); text-underline-offset: 4px; }
 .doc .reg a:hover { color: var(--color-accent-text); }

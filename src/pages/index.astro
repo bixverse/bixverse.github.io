@@ -1,6 +1,7 @@
 ---
 import type { ComponentProps } from "astro/types";
 
+import AreaCards from "../components/AreaCards.astro";
 import Crab from "../components/Crab.astro";
 import DocCards from "../components/DocCards.astro";
 import Hw from "../components/Hw.astro";
@@ -58,7 +59,7 @@ const CARD_SIDES: readonly CardSide[] = [
   {
     hardware: "cpu",
     summary:
-      "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster. Scanpy’s UMAP optimises on one thread.",
+      "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
     ours: "bixverse",
     other: "Scanpy",
     picks: [
@@ -202,14 +203,15 @@ const TOOL_PICKS: readonly ToolPick[] = [
 const LANGUAGE_PACKAGES: readonly Project[] = [
   {
     name: "Python",
-    summary: "Single-cell analysis on disk-backed data.",
+    summary: "Single cell from disk, up to millions of cells.",
     docsUrl: docs.python,
     repoUrl: "https://github.com/bixverse/bixverse-rs",
     registries: [{ label: "PyPI", url: "https://pypi.org/project/bixverse" }],
   },
   {
     name: "R",
-    summary: "Single cell, GSEA, bulk DGE and networks.",
+    summary:
+      "Everything: single cell, bulk, enrichment, ontologies and networks.",
     docsUrl: docs.r,
     repoUrl: "https://github.com/GregorLueg/bixverse",
     registries: [],
@@ -291,6 +293,21 @@ function ivfSeconds(library: string): string {
   return seconds.toFixed(1);
 }
 
+/**
+ * Reads how long a framework took for the 9.7M cells.
+ *
+ * @param label - Framework in the table of that run.
+ * @returns The time with its unit written out, for a sentence.
+ * @throws If it is not in the table, or did not finish.
+ */
+function largeRunTime(label: string): string {
+  const run = largeRunResults.find((result) => result.label === label);
+  if (run?.outcome !== "finished") throw new Error(`"${label}" has no time`);
+  return run.time
+    .replace(/ min$/, "\u00a0minutes")
+    .replace(/ h$/, "\u00a0hours");
+}
+
 const sides = CARD_SIDES.map((side) => ({
   hardware: side.hardware,
   summary: side.summary,
@@ -311,28 +328,25 @@ const toolCards: Card[] = [
   },
 ];
 
-const cappedRun = largeRunResults.find(
-  (result) => result.label === "bixverse, 24 GiB cap",
-);
-if (!cappedRun) throw new Error("The 24 GiB run is missing");
-const cappedTime = cappedRun.time.replace(" min", "\u00a0minutes");
+const cappedTime = largeRunTime("bixverse, 24 GiB cap");
+const cyteArcTime = largeRunTime("CyteArc");
 const projectCount = ecosystem.flatMap((group) => group.projects).length;
 const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
 ---
 
 <Base
-  title="bixverse: single-cell and bulk omics analysis on a Rust core"
-  description="bixverse is an open-source set of single-cell and bulk omics methods written in Rust, with packages for R, Python and Rust: QC, integration, clustering, differential expression and gene set enrichment."
+  title="bixverse: computational biology on Rust"
+  description="Open-source computational biology written in Rust, for R, Python and Rust: single cell at millions of cells, bulk omics, gene set enrichment, networks, vector search and embeddings."
 >
   <section class="hero" slot="head">
     <Crab where="hero" />
     <div class="hero-in">
       <div class="title">
-        <h1>
-          Single-cell and bulk
-          <br /> omics on a Rust core.
-        </h1>
-        <p class="lede">From 10x files to enrichment.</p>
+        <h1>Computational biology on Rust.</h1>
+        <p class="lede">
+          Millions of single cells on a laptop. Bulk omics, enrichment,
+          networks, vector search and embeddings too.
+        </p>
       </div>
       <div class="credits">
         <Install id="hero" />
@@ -340,21 +354,41 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
     </div>
   </section>
 
+  <section class="group" aria-labelledby="h-areas">
+    <div class="wrap stackup">
+      <h2 id="h-areas">What’s in it</h2>
+      <AreaCards />
+    </div>
+  </section>
+
+  <section class="group alt" aria-labelledby="h-large-run">
+    <div class="wrap stackup">
+      <div class="lead wide">
+        <h2 id="h-large-run">9.7 million cells, 24&nbsp;GiB of memory</h2>
+        <p>
+          One gzipped h5ad with about 226&nbsp;GB of counts, on a MacBook
+          without the GPU. bixverse takes it through QC, Harmony, Leiden, marker
+          genes and UMAP in {cappedTime}, and 9.3 million cells are left after
+          QC. Of the other tools we tried, only CyteArc finishes. It takes{" "}
+          {cyteArcTime}, with a 46&nbsp;GiB cap.
+        </p>
+        <p class="links">
+          <a class="more" href="/benchmarks/#cells-10m">
+            The 10M run
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section class="s-proof" aria-labelledby="h-proof">
     <div class="wrap">
       <div class="hw-head">
-        <h2 id="h-proof">Benchmarks</h2>
+        <h2 id="h-proof">Single-cell benchmarks</h2>
         <Hw />
       </div>
       {sides.map(({ hardware, summary, cards }) => (
         <div data-hw={hardware}>
-          {hardware === "cpu" && (
-            <p class="hw-line">
-              9.7 million real cells in {cappedTime} under a 24&nbsp;GiB cap, on
-              a MacBook, CPU only.{" "}
-              <a href="/benchmarks/#cells-10m">The 10M run</a>
-            </p>
-          )}
           <p class="hw-line">
             {summary} <a href={stepsSourceUrl}>Source</a>
           </p>
@@ -395,10 +429,10 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
   <section class="lang alt" aria-labelledby="h-pipe">
     <div class="wrap split">
       <div class="lead">
-        <h2 id="h-pipe">Pipeline</h2>
+        <h2 id="h-pipe">Single cell in six calls</h2>
         <p>
-          Six calls from a 10x file to a UMAP. The full example adds quality
-          control, doublets, marker genes and cell types.
+          From a 10x file to a UMAP. The full example adds quality control,
+          doublets, marker genes and cell types.
         </p>
         <p class="links">
           <a class="more" href="/pipeline/">

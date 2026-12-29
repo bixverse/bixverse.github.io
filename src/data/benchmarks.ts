@@ -387,7 +387,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     title: "Step by step",
     summary: "The steps that take the time, 1M simulated cells.",
     notes:
-      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Scanpy, Seurat and CyteArc. Marker genes leave out brisc and omicverse, which run no test.",
+      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Seurat and CyteArc. Marker genes leave out brisc and omicverse, which run no test.",
     source: singleCellSource("docs/results_1m.md"),
     groups: [
       {
