@@ -16,7 +16,7 @@ const share = new URL("/og.png", Astro.site);
 /** Pages in the navigation; the benchmarks have a menu of their own. */
 const pages = [
   { href: "/start/", label: "Install" },
-  { href: "/pipeline/", label: "Pipeline" },
+  { href: "/single-cell/", label: "Single cell" },
   { href: "/packages/", label: "Packages" },
 ];
 const benchmarkPages = [
@@ -225,6 +225,7 @@ const here = Astro.url.pathname;
       import { initCrabs } from "../scripts/crab-player.ts";
       import { initHardwareLinks } from "../scripts/hardware-links.ts";
       import { initInstallTabs } from "../scripts/install-tabs.ts";
+      import { initLanguageLinks } from "../scripts/language-links.ts";
       import { initMotionToggle } from "../scripts/motion.ts";
       import { initNavMenus } from "../scripts/nav.ts";
       import { initThemeToggle } from "../scripts/theme.ts";
@@ -233,6 +234,7 @@ const here = Astro.url.pathname;
       initThemeToggle();
       initMotionToggle();
       initHardwareLinks();
+      initLanguageLinks();
       initNavMenus();
       initInstallTabs();
       initCopyButtons();

@@ -1,0 +1,140 @@
+---
+import Cmd from "../components/Cmd.astro";
+import LanguageSwitch from "../components/LanguageSwitch.astro";
+import { installs } from "../data/install.ts";
+import { docs } from "../data/links.ts";
+import {
+  PIPELINE_RUNS,
+  pipelineNotes,
+  type PipelineLanguage,
+} from "../data/single-cell/notes.ts";
+import pythonSource from "../data/single-cell/pipeline.py?raw";
+import rSource from "../data/single-cell/pipeline.R?raw";
+import Base from "../layouts/Base.astro";
+import { escapeHtml, highlightCode } from "../lib/highlight.ts";
+import {
+  parseSteps,
+  requireSameSteps,
+  type PipelineStep,
+} from "../lib/pipeline.ts";
+
+/** One language of the page. */
+interface Side {
+  language: PipelineLanguage;
+  label: string;
+  install: string;
+  source: string;
+  steps: readonly PipelineStep[];
+}
+
+const python: Side = {
+  language: "python",
+  label: "Python",
+  install: 'uv pip install "bixverse[embed]"',
+  source: pythonSource,
+  steps: parseSteps(pythonSource, pipelineNotes.python),
+};
+const r: Side = {
+  language: "r",
+  label: "R",
+  install: installs.r.command,
+  source: rSource,
+  steps: parseSteps(rSource, pipelineNotes.r),
+};
+requireSameSteps(python.steps, r.steps);
+
+const sides = [python, r];
+const steps = python.steps.map(({ title }, i) => ({
+  title,
+  versions: sides.flatMap(({ language, label, steps }) => {
+    const step = steps[i];
+    return step ? [{ language, label, ...step }] : [];
+  }),
+}));
+
+/** Turns a note into HTML, with the text in backticks as code. */
+function renderNote(note: string): string {
+  return escapeHtml(note).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+---
+
+<Base
+  title="Single-cell analysis with bixverse, in Python and R"
+  description="One script from a 10x h5 file to annotated cells, in Python and in R: quality control, doublets, clustering, UMAP, marker genes, cell types and an h5ad file."
+>
+  <header class="page-head" slot="head">
+    <div class="wrap">
+      <h1>Single cell</h1>
+      <LanguageSwitch />
+      {sides.map(({ language, install, source }) => (
+        <>
+          <p class="lede" data-language={language}>
+            From a 10x h5 file to annotated cells, run on{" "}
+            {PIPELINE_RUNS[language]}.
+          </p>
+          <div data-language={language}>
+            <Cmd
+              id={`install-${language}`}
+              cmd={install}
+              what="the install command"
+            />
+          </div>
+          <button
+            class="btn-line js-only"
+            type="button"
+            data-copy={`script-${language}`}
+            data-language={language}
+          >
+            <span data-copy-label aria-live="polite">
+              Copy the whole script
+            </span>
+          </button>
+          <code id={`script-${language}`} data-text={source.trim()} hidden />
+        </>
+      ))}
+    </div>
+  </header>
+
+  {steps.map(({ title, versions }, i) => (
+    <section
+      class={i % 2 ? "lang step" : "lang step alt"}
+      aria-labelledby={`step-${i}`}
+    >
+      <div class="wrap split">
+        <div class="lead">
+          <h2 id={`step-${i}`}>{title}</h2>
+          {versions.map(({ language, note }) => (
+            <p data-language={language} set:html={renderNote(note)} />
+          ))}
+        </div>
+        {versions.map(({ language, label, code }) => (
+          <figure
+            class="code"
+            data-slot="code"
+            data-language={language}
+            aria-label={`${label} code: ${title}`}
+          >
+            <pre tabindex="0"><code set:html={highlightCode(code)} /></pre>
+          </figure>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="lang" aria-labelledby="h-next">
+    <div class="wrap stackup">
+      <h2 id="h-next">Go further</h2>
+      <p class="links">
+        <a class="more" href={`${docs.python}vignettes/pbmc_single_cell/`}>
+          The same steps with plots, in Python
+        </a>
+        <a class="more" href={`${docs.r}articles/pbmc_single_cell.html`}>
+          PBMC3k with plots, in R
+        </a>
+        <a class="more" href="/packages/">
+          All packages
+        </a>
+      </p>
+    </div>
+  </section>
+</Base>

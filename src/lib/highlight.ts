@@ -1,8 +1,11 @@
 /** A small syntax highlighter, enough for the Python, R, Rust and TOML here. */
 
-/** A string, a keyword or a number, each in its own capture group. */
+/**
+ * A string, a keyword or a number, each in its own capture group. A dot after
+ * a keyword makes it part of a name, as in R's as.character.
+ */
 const TOKEN =
-  /("[^"]*")|\b(import|from|as|use|if|not|for|in)\b|\b(\d+(?:\.\d+)?)\b/g;
+  /("[^"]*")|\b(import|from|as|use|if|not|for|in)\b(?!\.)|\b(\d+(?:\.\d+)?)\b/g;
 
 /**
  * Escapes text for use between HTML tags.

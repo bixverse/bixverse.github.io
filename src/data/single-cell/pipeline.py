@@ -1,6 +1,6 @@
 # %% Load
+import subprocess
 from pathlib import Path
-from urllib.request import urlretrieve
 
 import numpy as np
 import polars as pl
@@ -11,7 +11,7 @@ import bixverse.embed
 name = "pbmc_10k_v3_filtered_feature_bc_matrix.h5"
 if not Path(name).exists():
     url = "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_10k_v3/"
-    urlretrieve(url + name, name)
+    subprocess.run(["curl", "-fLO", url + name], check=True)
 
 sc = bv.io.load_tenx_h5("pbmc10k", name)
 

@@ -116,6 +116,7 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
   font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2);
   transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
+.nav-links a { white-space: nowrap; }
 .nav-links a:hover, .nav-menu a:hover, .nav summary:hover { color: var(--color-ink); background: var(--color-paper-3); }
 .nav a[aria-current="page"], .nav summary.here { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 6px; }
 .nav-menu { display: none; margin-left: auto; }
@@ -278,6 +279,8 @@ h2 { font-size: var(--text-head); line-height: 1.04; letter-spacing: -0.02em; }
 .hw-line + .hw-line { margin-top: var(--space-sm); }
 .hw-line a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 4px; }
 body:has(input[value="gpu"]:checked) [data-hw="cpu"], body:not(:has(input[value="gpu"]:checked)) [data-hw="gpu"] { display: none; }
+/* the Python or R side of the single-cell page */
+body:has(input[value="r"]:checked) [data-language="python"], body:not(:has(input[value="r"]:checked)) [data-language="r"] { display: none; }
 /* head to head cards: the two times large, a bar each on a shared scale */
 .versus-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
 .s-proof .wrap > .versus-grid { margin-top: 0; }
