@@ -1,22 +1,27 @@
 ---
+/** The frame of every page: head, navigation, footer and the browser scripts. */
 import "../styles/site.css";
 import Crab from "../components/Crab.astro";
 import { ORGANISATION_URL } from "../data/links.ts";
+
 interface Props {
   title: string;
+  /** For search engines and link previews. */
   description: string;
 }
+
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const share = new URL("/og.png", Astro.site);
+/** Pages in the navigation; the benchmarks have a menu of their own. */
 const pages = [
-  ["/start/", "Install"],
-  ["/pipeline/", "Pipeline"],
-  ["/packages/", "Packages"],
+  { href: "/start/", label: "Install" },
+  { href: "/pipeline/", label: "Pipeline" },
+  { href: "/packages/", label: "Packages" },
 ];
-const benchPages = [
-  ["/benchmarks/", "Whole workflow"],
-  ["/benchmarks/tools/", "Original tools"],
+const benchmarkPages = [
+  { href: "/benchmarks/", label: "Whole workflow" },
+  { href: "/benchmarks/tools/", label: "Original tools" },
 ];
 const here = Astro.url.pathname;
 ---
@@ -75,28 +80,26 @@ const here = Astro.url.pathname;
     </style>
     <!-- Dark unless the visitor picked light; set before paint to avoid a flash. -->
     <script is:inline>
-      (function () {
-        var d = document.documentElement,
-          t = "dark";
+      {
+        const root = document.documentElement;
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        let theme = new URLSearchParams(location.search).get("theme");
+        // reduced motion starts paused; the button in the nav still plays it
+        let motion = reducedMotion.matches ? "paused" : "playing";
         try {
-          t =
-            new URLSearchParams(location.search).get("theme") ||
-            localStorage.getItem("theme") ||
-            "dark";
-        } catch (e) {}
-        d.dataset.theme = t === "light" ? "light" : "dark";
-        d.classList.add("js");
-        // reduced motion starts paused; the button in the nav still plays it for whoever asks
-        var m = matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "paused"
-          : "playing";
-        try {
-          m = localStorage.getItem("motion") || m;
-        } catch (e) {}
-        d.dataset.motion = m === "paused" ? "paused" : "playing";
-        document.querySelector("meta[name=theme-color]").content =
-          t === "light" ? "#eef2f6" : "#02080e";
-      })();
+          theme ||= localStorage.getItem("theme");
+          motion = localStorage.getItem("motion") || motion;
+        } catch {
+          // storage can be blocked; the defaults hold
+        }
+        const isLight = theme === "light";
+        root.dataset.theme = isLight ? "light" : "dark";
+        root.dataset.motion = motion === "paused" ? "paused" : "playing";
+        root.classList.add("js");
+        document.querySelector("meta[name=theme-color]").content = isLight
+          ? "#eef2f6"
+          : "#02080e";
+      }
     </script>
   </head>
   <body>
@@ -122,7 +125,7 @@ const here = Astro.url.pathname;
         <span class="wordmark">bixverse</span>
       </a>
       <nav class="nav-links" aria-label="Site">
-        {pages.map(([href, label]) => (
+        {pages.map(({ href, label }) => (
           <a href={href} aria-current={here === href ? "page" : undefined}>
             {label}
           </a>
@@ -132,7 +135,7 @@ const here = Astro.url.pathname;
             Benchmarks
           </summary>
           <div class="nav-pop">
-            {benchPages.map(([href, label]) => (
+            {benchmarkPages.map(({ href, label }) => (
               <a href={href} aria-current={here === href ? "page" : undefined}>
                 {label}
               </a>
@@ -144,12 +147,12 @@ const here = Astro.url.pathname;
       <details class="nav-menu">
         <summary>Menu</summary>
         <nav aria-label="Site, small screens">
-          {pages.map(([href, label]) => (
+          {pages.map(({ href, label }) => (
             <a href={href} aria-current={here === href ? "page" : undefined}>
               {label}
             </a>
           ))}
-          {benchPages.map(([href, label]) => (
+          {benchmarkPages.map(({ href, label }) => (
             <a href={href} aria-current={here === href ? "page" : undefined}>
               Benchmarks: {label.toLowerCase()}
             </a>
@@ -218,138 +221,21 @@ const here = Astro.url.pathname;
     </footer>
 
     <script>
-      import { play } from "../ascii/play";
-      document.querySelectorAll<HTMLElement>("[data-crab]").forEach(play);
+      import { initCopyButtons } from "../scripts/copy-buttons.ts";
+      import { initCrabs } from "../scripts/crab-player.ts";
+      import { initHardwareLinks } from "../scripts/hardware-links.ts";
+      import { initInstallTabs } from "../scripts/install-tabs.ts";
+      import { initMotionToggle } from "../scripts/motion.ts";
+      import { initNavMenus } from "../scripts/nav.ts";
+      import { initThemeToggle } from "../scripts/theme.ts";
 
-      const root = document.documentElement;
-      document
-        .querySelector("[data-theme-toggle]")!
-        .addEventListener("click", () => {
-          const t = root.dataset.theme === "light" ? "dark" : "light";
-          root.dataset.theme = t;
-          document.querySelector<HTMLMetaElement>(
-            "meta[name=theme-color]",
-          )!.content = t === "light" ? "#eef2f6" : "#02080e";
-          try {
-            localStorage.setItem("theme", t);
-          } catch {}
-        });
-
-      // One pause button for everything that moves by itself: the crab in the hero and the one at the foot.
-      const pauseBtn = document.querySelector<HTMLButtonElement>(
-        "[data-motion-toggle]",
-      );
-      if (pauseBtn) {
-        const set = (paused: boolean) => {
-          root.dataset.motion = paused ? "paused" : "playing";
-          pauseBtn.setAttribute("aria-pressed", String(paused));
-          try {
-            localStorage.setItem("motion", root.dataset.motion);
-          } catch {}
-          document.dispatchEvent(
-            new CustomEvent("bix:motion", { detail: paused }),
-          );
-        };
-        pauseBtn.setAttribute(
-          "aria-pressed",
-          String(root.dataset.motion === "paused"),
-        );
-        pauseBtn.addEventListener("click", () =>
-          set(root.dataset.motion !== "paused"),
-        );
-      }
-
-      // A link to a benchmark on the hidden side, CPU or GPU, shows that side first.
-      const side = () => {
-        const el = document.getElementById(location.hash.split(/[#/]/).pop()!),
-          hw = el?.closest<HTMLElement>(".hw-side")?.dataset.hw;
-        if (!hw) return;
-        document.querySelector<HTMLInputElement>(
-          `input[name="hw"][value="${hw}"]`,
-        )!.checked = true;
-        el!.scrollIntoView();
-      };
-      side();
-      addEventListener("hashchange", side);
-
-      // The nav disclosures close on Escape and on a click elsewhere.
-      const drops = [
-        ...document.querySelectorAll<HTMLDetailsElement>(".nav details"),
-      ];
-      addEventListener("click", (e) =>
-        drops.forEach((d) => {
-          if (!d.contains(e.target as Node)) d.open = false;
-        }),
-      );
-      addEventListener("keydown", (e) => {
-        if (e.key !== "Escape") return;
-        drops.forEach((d) => {
-          if (d.open) {
-            d.open = false;
-            d.querySelector("summary")!.focus();
-          }
-        });
-      });
-
-      // Install tabs and every copy button on the page.
-      document
-        .querySelectorAll<HTMLElement>("[data-install]")
-        .forEach((box) => {
-          const tabs = [...box.querySelectorAll<HTMLElement>("[role=tab]")];
-          const panel = box.querySelector<HTMLElement>("[role=tabpanel]")!;
-          const out = box.querySelector<HTMLElement>("[data-out]")!;
-          const pick = (t: HTMLElement, focus = false) => {
-            tabs.forEach((b) => {
-              b.setAttribute("aria-selected", String(b === t));
-              b.tabIndex = b === t ? 0 : -1;
-            });
-            // as in Cmd.astro: a flag or a hyphenated name stays on one line
-            out.replaceChildren(
-              ...t.dataset.cmd!.split(/(--\S+|\w+(?:-\w+)+)/).map((s, i) =>
-                i % 2
-                  ? Object.assign(document.createElement("span"), {
-                      className: "flag",
-                      textContent: s,
-                    })
-                  : s,
-              ),
-            );
-            panel.setAttribute("aria-labelledby", t.id);
-            if (focus) t.focus();
-          };
-          tabs.forEach((t, i) => {
-            t.addEventListener("click", () => pick(t));
-            t.addEventListener("keydown", (e) => {
-              const to = {
-                ArrowRight: i + 1,
-                ArrowLeft: i - 1,
-                Home: 0,
-                End: tabs.length - 1,
-              }[e.key];
-              if (to === undefined) return;
-              e.preventDefault();
-              pick(tabs[(to + tabs.length) % tabs.length], true);
-            });
-          });
-        });
-      document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
-        const label = btn.querySelector<HTMLElement>("[data-copy-label]")!;
-        const idle = label.textContent;
-        btn.addEventListener("click", async () => {
-          const from = document.getElementById(btn.dataset.copy!)!;
-          try {
-            await navigator.clipboard.writeText(
-              from.dataset.text ?? from.textContent!,
-            );
-            label.textContent = "Copied";
-          } catch {
-            label.textContent = "Select it";
-          }
-          setTimeout(() => {
-            label.textContent = idle;
-          }, 1600);
-        });
-      });
+      initCrabs();
+      initThemeToggle();
+      initMotionToggle();
+      initHardwareLinks();
+      initNavMenus();
+      initInstallTabs();
+      initCopyButtons();
     </script>
   </body>
 </html>
