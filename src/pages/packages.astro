@@ -6,18 +6,30 @@ import Stack from "../components/Stack.astro";
 import { ecosystem, start } from "../data/site";
 
 const all = ecosystem.flatMap((g) => g.rows);
-const picks = start.map(([ask, name, say, cmd]) => ({ ask, say, cmd, ...all.find((r) => r.name === name)! }));
+const picks = start.map(([ask, name, say, cmd]) => ({
+  ask,
+  say,
+  cmd,
+  ...all.find((r) => r.name === name)!,
+}));
 const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 ---
 
-<Base title="bixverse packages" description="Pick the bixverse package you need, for Python, R or Rust.">
+<Base
+  title="bixverse packages"
+  description="Pick the bixverse package you need, for Python, R or Rust."
+>
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Packages</h1>
-      <p class="lede">Built around single cell. Each piece also works on its own.</p>
+      <p class="lede">
+        Built around single cell. Each piece also works on its own.
+      </p>
       <nav class="jump" aria-label="On this page">
         <a href="#start-here">Start here</a>
-        {ecosystem.map((g) => <a href={`#${id(g.title)}`}>{g.title}</a>)}
+        {ecosystem.map((g) => (
+          <a href={`#${id(g.title)}`}>{g.title}</a>
+        ))}
         <a href="#workspace">Inside bixverse-rs</a>
       </nav>
     </div>
@@ -31,8 +43,15 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
           <li class="doc">
             <h3>{p.ask}</h3>
             <p>{p.say}</p>
-            <Cmd id={`cmd-pick-${i}`} cmd={p.cmd} what={`the command for "${p.ask}"`} />
-            <p class="reg"><a href={p.docs}>Docs</a>{p.docs !== p.repo && <a href={p.repo}>GitHub</a>}</p>
+            <Cmd
+              id={`cmd-pick-${i}`}
+              cmd={p.cmd}
+              what={`the command for "${p.ask}"`}
+            />
+            <p class="reg">
+              <a href={p.docs}>Docs</a>
+              {p.docs !== p.repo && <a href={p.repo}>GitHub</a>}
+            </p>
           </li>
         ))}
       </ul>
@@ -40,7 +59,10 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
   </section>
 
   {ecosystem.map((group, g) => (
-    <section class={g % 2 ? "group alt" : "group"} aria-labelledby={id(group.title)}>
+    <section
+      class={g % 2 ? "group alt" : "group"}
+      aria-labelledby={id(group.title)}
+    >
       <div class="wrap stackup">
         <h2 id={id(group.title)}>{group.title}</h2>
         <DocCards rows={group.rows} />
