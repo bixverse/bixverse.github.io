@@ -1,8 +1,8 @@
 /**
  * Every project of the organisation and the "Start here" picks.
  *
- * Names and grouping come from the organisation profile README, the summaries
- * from each repository's own README.
+ * Grouped by what the projects do. The summaries were written from each
+ * repository's README, and the registries checked, on 2026-12-29.
  */
 
 import { installs } from "./install.ts";
@@ -18,8 +18,10 @@ export interface Link {
 export interface Project {
   name: string;
   summary: string;
+  /** Languages it can be used from. */
+  languages?: string;
   repoUrl: string;
-  /** The project's own documentation; every address was live on 2026-12-23. */
+  /** The project's own documentation; every address was live on 2026-12-29. */
   docsUrl: string;
   /** Package registries that carry it. */
   registries: readonly Link[];
@@ -28,6 +30,7 @@ export interface Project {
 /** Projects under one heading. */
 export interface ProjectGroup {
   title: string;
+  summary: string;
   projects: readonly Project[];
 }
 
@@ -52,12 +55,14 @@ interface ProjectOptions {
  * Builds a project entry, filling in the organisation's usual addresses.
  *
  * @param name - Repository name.
- * @param summary - One line on what it does.
+ * @param languages - Languages it can be used from.
+ * @param summary - What it does, in a sentence or two.
  * @param options - Registries, and whatever is not under bixverse.
  * @returns The project.
  */
 function createProject(
   name: string,
+  languages: string,
   summary: string,
   options: ProjectOptions = {},
 ): Project {
@@ -67,7 +72,7 @@ function createProject(
     owner = "bixverse",
   } = options;
   const repoUrl = `https://github.com/${owner}/${name}`;
-  return { name, summary, repoUrl, docsUrl, registries };
+  return { name, summary, languages, repoUrl, docsUrl, registries };
 }
 
 /**
@@ -91,6 +96,16 @@ function pypi(name: string): Link {
 }
 
 /**
+ * Links a package on CRAN.
+ *
+ * @param name - Package name.
+ * @returns The link.
+ */
+function cran(name: string): Link {
+  return { label: "CRAN", url: `https://cran.r-project.org/package=${name}` };
+}
+
+/**
  * Addresses a crate's documentation on docs.rs.
  *
  * @param name - Crate name.
@@ -102,11 +117,20 @@ function docsRs(name: string): string {
 
 export const ecosystem: readonly ProjectGroup[] = [
   {
-    title: "Rust and Python",
+    title: "The main packages",
+    summary:
+      "Single cell in every one of them. Bulk, enrichment and networks too in R and Rust.",
     projects: [
       createProject(
+        "bixverse",
+        "R",
+        "The widest of them: single cell, bulk differential expression, co-expression modules, enrichment, ontologies and networks.",
+        { docsUrl: docs.r, owner: "GregorLueg" },
+      ),
+      createProject(
         "bixverse-rs",
-        "Statistics, enrichment, graphs and a single-cell suite",
+        "Python, Rust",
+        "The engine under all of it. In Python it is the bixverse wheel, with the single-cell suite running from disk.",
         {
           registries: [
             cratesIo("bixverse-rs"),
@@ -118,92 +142,148 @@ export const ecosystem: readonly ProjectGroup[] = [
           ],
         },
       ),
-      createProject("scbix", "Single-cell methods for AnnData, scanpy style", {
-        registries: [pypi("scbix")],
-      }),
-      createProject("ann-search-rs", "Approximate nearest neighbour search", {
-        registries: [cratesIo("ann-search-rs"), pypi("ann-search")],
-      }),
       createProject(
-        "manifolds-rs",
-        "Dimensionality reduction: UMAP, t‑SNE, PHATE",
-        { registries: [cratesIo("manifolds-rs"), pypi("manifolds-rs")] },
-      ),
-      createProject("edge-rs", "edgeR, limma-voom and NEBULA", {
-        registries: [cratesIo("edge-rs"), pypi("edge-rs")],
-      }),
-      createProject("bonsai-rs", "Trees from high-dimensional data", {
-        registries: [cratesIo("bonsai-rs"), pypi("bonsai-rs")],
-      }),
-      createProject(
-        "cnv-sc-rs",
-        "Copy number inference from single-cell expression",
-        { registries: [cratesIo("cnv-sc-rs"), pypi("cnv-sc-rs")] },
-      ),
-      createProject("evoc-rs", "Density-based clustering of embeddings", {
-        registries: [cratesIo("evoc-rs"), pypi("evoc-rs")],
-      }),
-      createProject(
-        "node2vec-rs",
-        "node2vec with a CPU and a Burn training backend",
-        { registries: [cratesIo("node2vec-rs"), pypi("node2vec-rs")] },
-      ),
-      createProject(
-        "milk-rs",
-        "Recursive greedy radius-cover clustering into a tree",
-        { registries: [cratesIo("milk-rs"), pypi("milk-rs")] },
-      ),
-    ],
-  },
-  {
-    title: "R packages",
-    projects: [
-      createProject(
-        "bixverse",
-        "The main package: single cell, GSEA, bulk DGE, networks",
-        { docsUrl: docs.r, owner: "GregorLueg" },
+        "scbix",
+        "Python",
+        "Single-cell methods for AnnData, in memory and scanpy style. Doublets, metacells, Milo, NEBULA, UMAP and fast readers.",
+        { registries: [pypi("scbix")] },
       ),
       createProject(
         "bixverse.gpu",
-        "Experimental GPU-accelerated methods via cubecl/wgpu",
+        "R",
+        "GPU versions of methods in bixverse and manifoldsR. Runs on Metal, Vulkan or DX12, no CUDA.",
         {
           docsUrl: "https://gregorlueg.github.io/bixverse.gpu/",
           owner: "GregorLueg",
         },
       ),
-      createProject("bixverse.plots", "Plotting helpers", {
-        docsUrl: "https://gregorlueg.github.io/bixverse.plots/",
-        owner: "GregorLueg",
-      }),
-      createProject("manifoldsR", "UMAP, t‑SNE and diffusion maps", {
-        owner: "GregorLueg",
-      }),
-      createProject("annsearchR", "Approximate nearest neighbour search", {
-        owner: "GregorLueg",
-      }),
-      createProject("genewalkR", "node2vec and graph-based methods", {
-        owner: "GregorLueg",
-      }),
+      createProject(
+        "bixverse.plots",
+        "R",
+        "The ggplot2 plots for bixverse: embeddings, markers, volcanoes, GSEA and enrichment maps.",
+        {
+          docsUrl: "https://gregorlueg.github.io/bixverse.plots/",
+          owner: "GregorLueg",
+        },
+      ),
     ],
   },
   {
-    title: "Pure Rust crates",
+    title: "Vector search and embeddings",
+    summary: "For cells, or for any other vectors you have.",
     projects: [
-      createProject("sanity-sc-rs", "Clean room port of Sanity", {
-        registries: [cratesIo("sanity-sc-rs")],
-        docsUrl: docsRs("sanity-sc-rs"),
-      }),
+      createProject(
+        "ann-search-rs",
+        "Python, Rust",
+        "Nearest neighbour search, exact and approximate: HNSW, NN-Descent, IVF, Vamana, quantised and binary indices. CPU and GPU.",
+        { registries: [cratesIo("ann-search-rs"), pypi("ann-search")] },
+      ),
+      createProject(
+        "annsearchR",
+        "R",
+        "CPU indices from ann-search-rs. Build one once, keep it in memory and query it as often as you like.",
+        { registries: [cran("annsearchR")] },
+      ),
+      createProject(
+        "manifolds-rs",
+        "Python, Rust",
+        "UMAP, t‑SNE, PHATE, PaCMAP, diffusion maps, ForceAtlas2 and more. CPU and GPU, on arrays or AnnData.",
+        { registries: [cratesIo("manifolds-rs"), pypi("manifolds-rs")] },
+      ),
+      createProject(
+        "manifoldsR",
+        "R",
+        "UMAP, t‑SNE, PHATE, PaCMAP and more in R, plus k-means and EVoC clustering.",
+        { registries: [cran("manifoldsR")] },
+      ),
+      createProject(
+        "evoc-rs",
+        "Python, Rust",
+        "EVoC clusters embedding vectors by density, at several resolutions. No number of clusters to pick.",
+        { registries: [cratesIo("evoc-rs"), pypi("evoc-rs")] },
+      ),
+      createProject(
+        "milk-rs",
+        "Python, Rust",
+        "MILK clusters cells into a tree, without a kNN graph.",
+        { registries: [cratesIo("milk-rs"), pypi("milk-rs")] },
+      ),
+    ],
+  },
+  {
+    title: "Differential expression and networks",
+    summary:
+      "Statistics for bulk and single cell, and graphs of genes and pathways.",
+    projects: [
+      createProject(
+        "edge-rs",
+        "Python, Rust",
+        "edgeR, limma-voom and NEBULA, each tested against its R original. NEBULA also runs on the GPU.",
+        { registries: [cratesIo("edge-rs"), pypi("edge-rs")] },
+      ),
+      createProject(
+        "genewalkR",
+        "R",
+        "GeneWalk, network diffusion, node2vec and metapath2vec. Comes with gene, pathway and interaction data.",
+      ),
+      createProject(
+        "node2vec-rs",
+        "Python, Rust",
+        "node2vec and metapath2vec, trained on the CPU or through Burn.",
+        { registries: [cratesIo("node2vec-rs"), pypi("node2vec-rs")] },
+      ),
+    ],
+  },
+  {
+    title: "Single-cell specialists",
+    summary: "One method each, for when you don’t need the rest.",
+    projects: [
+      createProject(
+        "bonsai-rs",
+        "Python, Rust",
+        "Bonsai draws cells as a tree in place of a 2D map.",
+        { registries: [cratesIo("bonsai-rs"), pypi("bonsai-rs")] },
+      ),
+      createProject(
+        "sanity-sc-rs",
+        "Rust",
+        "Sanity estimates expression from UMI counts, with an error bar for every gene in every cell.",
+        {
+          registries: [cratesIo("sanity-sc-rs")],
+          docsUrl: docsRs("sanity-sc-rs"),
+        },
+      ),
+      createProject(
+        "cnv-sc-rs",
+        "Python, Rust",
+        "Copy number from single-cell expression, a port of the expression side of numbat.",
+        { registries: [cratesIo("cnv-sc-rs"), pypi("cnv-sc-rs")] },
+      ),
       createProject(
         "splatter-sc",
-        "A streaming port of Splatter’s Splat simulator",
+        "Command line",
+        "Simulates single-cell counts like Splatter does, and streams them to disk.",
         {
           registries: [cratesIo("splatter-sc")],
           docsUrl: docsRs("splatter-sc"),
         },
       ),
+    ],
+  },
+  {
+    title: "For developers",
+    summary: "For your agent, and for your own GPU code.",
+    projects: [
+      createProject(
+        "skills",
+        "Coding agents",
+        "Teaches Claude Code, Codex and other agents the real API of the packages.",
+        { docsUrl: "https://github.com/bixverse/skills" },
+      ),
       createProject(
         "cubecl-utils-rs",
-        "Utilities for cubecl kernel development",
+        "Rust",
+        "The CubeCL helpers our GPU crates share: tensors, device limits, checked dispatch and GEMM.",
         {
           registries: [cratesIo("cubecl-utils-rs")],
           docsUrl: docsRs("cubecl-utils-rs"),
@@ -211,55 +291,48 @@ export const ecosystem: readonly ProjectGroup[] = [
       ),
     ],
   },
-  {
-    title: "Agent skills",
-    projects: [
-      createProject(
-        "skills",
-        "Mirrors the agent skills that ship with the packages",
-        { docsUrl: "https://github.com/bixverse/skills" },
-      ),
-    ],
-  },
 ];
 
-/** The "Start here" cards on /packages/, single cell first. */
+/** The "Start here" cards on /packages/. */
 export const startPicks: readonly StartPick[] = [
   {
-    question: "Rust methods on AnnData?",
-    project: "scbix",
-    answer: "scbix: single-cell methods, scanpy style.",
-    command: 'uv pip install "scbix[all]"',
-  },
-  {
-    question: "Out of core, on the GPU?",
+    question: "Single cell in Python?",
     project: "bixverse-rs",
     answer:
-      "bixverse with the bixverse-gpu wheel: GPU steps for the out-of-core engine.",
-    command: 'uv pip install "bixverse[gpu]"',
+      "bixverse: from raw counts to annotated clusters, without loading them into memory. Add [gpu] for the GPU steps.",
+    command: "uv pip install bixverse",
   },
   {
-    question: "Just a fast UMAP?",
-    project: "manifolds-rs",
-    answer: "manifolds-rs: UMAP, t‑SNE and PHATE.",
-    command: "uv pip install manifolds-rs",
+    question: "Already on AnnData?",
+    project: "scbix",
+    answer: "scbix: swaps the slow steps of a Scanpy workflow for Rust.",
+    command: 'uv pip install "scbix[all]"',
   },
   {
     question: "Working in R?",
     project: "bixverse",
-    answer: "bixverse: single cell, GSEA, bulk DGE and networks.",
+    answer: "bixverse: single cell, bulk, enrichment, ontologies and networks.",
     command: installs.r.command,
   },
   {
     question: "Nearest neighbours?",
     project: "ann-search-rs",
-    answer: "ann-search-rs: approximate search.",
+    answer:
+      "ann-search: exact and approximate, for any vectors. In R it is annsearchR, on CRAN.",
     command: "uv pip install ann-search",
+  },
+  {
+    question: "Just a fast UMAP?",
+    project: "manifolds-rs",
+    answer:
+      "manifolds-rs: UMAP, t‑SNE, PHATE and more. In R it is manifoldsR, on CRAN.",
+    command: "uv pip install manifolds-rs",
   },
   {
     question: "Differential expression?",
     project: "edge-rs",
-    answer: "edge-rs: edgeR, limma-voom and NEBULA.",
+    answer:
+      "edge-rs: edgeR, limma-voom and NEBULA in Python. In R they are part of bixverse.",
     command: "uv pip install edge-rs",
   },
 ];

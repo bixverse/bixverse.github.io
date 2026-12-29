@@ -23,13 +23,14 @@ const groups = ecosystem.map((group) => ({
 
 <Base
   title="bixverse packages"
-  description="Pick the bixverse package you need, for Python, R or Rust."
+  description="Every bixverse package for Python, R and Rust: single cell, vector search, embeddings, clustering, differential expression, enrichment and networks."
 >
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Packages</h1>
       <p class="lede">
-        Built around single cell. Each piece also works on its own.
+        Single cell, vector search, embeddings, statistics and networks. Each
+        package works on its own.
       </p>
       <nav class="jump" aria-label="On this page">
         <a href="#start-here">Start here</a>
@@ -66,10 +67,13 @@ const groups = ecosystem.map((group) => ({
     </div>
   </section>
 
-  {groups.map(({ anchor, title, projects }, i) => (
+  {groups.map(({ anchor, title, summary, projects }, i) => (
     <section class={i % 2 ? "group alt" : "group"} aria-labelledby={anchor}>
       <div class="wrap stackup">
-        <h2 id={anchor}>{title}</h2>
+        <div class="lead wide">
+          <h2 id={anchor}>{title}</h2>
+          <p>{summary}</p>
+        </div>
         <DocCards projects={projects} />
       </div>
     </section>

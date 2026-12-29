@@ -19,6 +19,7 @@ const { projects } = Astro.props;
         <a href={project.docsUrl}>{project.name}</a>
       </h3>
       <p>{project.summary}</p>
+      {project.languages && <p class="langs">{project.languages}</p>}
       <p class="reg">
         {project.docsUrl !== project.repoUrl && (
           <a href={project.repoUrl}>GitHub</a>
