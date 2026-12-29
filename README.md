@@ -11,4 +11,17 @@ The website of the [bixverse](https://github.com/bixverse) organisation:
 - The packages, each linking to its docs
 - CPU and GPU benchmarks, up to 9.7M cells
 
+## Development
+
+Needs Node 22.23.4 or newer.
+
+```sh
+npm ci                    # install
+npm run dev               # local server with live reload
+npm run check             # type check
+npm run format            # format with Prettier
+npm run check:benchmarks  # compare every benchmark figure with its source, needs network
+npm run build             # type check, then build into dist/
+```
+
 Created by [Gregor Lueg](https://github.com/GregorLueg). Collaborator: [Thomas Sirchi](https://github.com/Thokas99). MIT licence.
