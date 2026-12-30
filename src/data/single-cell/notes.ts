@@ -2,7 +2,8 @@
  * Notes for the single-cell page.
  *
  * The code is pipeline.py and pipeline.R in this folder, cut at their "# %%"
- * lines. Both ran from start to finish on 2026-12-29.
+ * lines. Both ran from start to finish, on 2026-12-29 and 2026-12-30, and gave
+ * the same cells and clusters.
  */
 
 /** A language the page shows. */
@@ -11,7 +12,7 @@ export type PipelineLanguage = "python" | "r";
 /** What the scripts were run on. */
 export const PIPELINE_RUNS: Readonly<Record<PipelineLanguage, string>> = {
   python: "PBMC 10k v3 with bixverse 0.7.0 in Python",
-  r: "PBMC 10k v3 with bixverse 0.10.0 in R",
+  r: "PBMC 10k v3 with bixverse 0.11.0 in R",
 };
 
 /** What to change for other data, by step title. Text in backticks is code. */

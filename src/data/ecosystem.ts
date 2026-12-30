@@ -21,7 +21,7 @@ export interface Project {
   /** Languages it can be used from. */
   languages?: string;
   repoUrl: string;
-  /** The project's own documentation; every address was live on 2026-12-29. */
+  /** The project's own documentation; every address was live on 2026-12-30. */
   docsUrl: string;
   /** Package registries that carry it. */
   registries: readonly Link[];
@@ -125,7 +125,7 @@ export const ecosystem: readonly ProjectGroup[] = [
         "bixverse",
         "R",
         "The widest of them: single cell, bulk differential expression, co-expression modules, enrichment, ontologies and networks.",
-        { docsUrl: docs.r, owner: "GregorLueg" },
+        { docsUrl: docs.r },
       ),
       createProject(
         "bixverse-rs",
@@ -152,10 +152,6 @@ export const ecosystem: readonly ProjectGroup[] = [
         "bixverse.gpu",
         "R",
         "GPU versions of methods in bixverse and manifoldsR. Runs on Metal, Vulkan or DX12, no CUDA.",
-        {
-          docsUrl: "https://gregorlueg.github.io/bixverse.gpu/",
-          owner: "GregorLueg",
-        },
       ),
       createProject(
         "bixverse.plots",

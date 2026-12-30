@@ -12,7 +12,7 @@ export const installs = {
   r: {
     label: "R",
     command:
-      'pak::repo_add("https://gregorlueg.r-universe.dev"); pak::pak("bixverse")',
+      'pak::repo_add("https://bixverse.r-universe.dev"); pak::pak("bixverse")',
   },
   rust: {
     label: "Rust",
