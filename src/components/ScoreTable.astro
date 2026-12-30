@@ -1,0 +1,49 @@
+---
+/** Agreement with the simulated truth, for one side of the CPU/GPU toggle. */
+import { scoreResults, type Hardware } from "../data/benchmarks.ts";
+import { isOurs } from "../lib/benchmarks.ts";
+import ScrollTable from "./ScrollTable.astro";
+
+interface Props {
+  hardware: Hardware;
+}
+
+const { hardware } = Astro.props;
+const results = scoreResults.filter((result) => result.hardware === hardware);
+
+/** Highlights our tools and, among our own runs, those on the GPU. */
+function isHighlighted(label: string): boolean {
+  return isOurs(label) || label.startsWith("GPU");
+}
+---
+
+<ScrollTable label="Scores against the truth">
+  <thead>
+    <tr>
+      <th scope="col">{hardware === "cpu" ? "Framework" : "Run"}</th>
+      <th scope="col" class="num">
+        Clusters
+      </th>
+      <th scope="col" class="num">
+        Harmony
+      </th>
+      <th scope="col" class="num">
+        UMAP
+      </th>
+      <th scope="col" class="num">
+        Markers
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {results.map((result) => (
+      <tr class={isHighlighted(result.label) ? "own" : undefined}>
+        <td>{result.label}</td>
+        <td class="num">{result.ari}</td>
+        <td class="num">{result.harmonyPurity}</td>
+        <td class="num">{result.umapPurity}</td>
+        <td class="num">{result.markerPrecision}</td>
+      </tr>
+    ))}
+  </tbody>
+</ScrollTable>

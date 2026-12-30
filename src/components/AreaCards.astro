@@ -1,0 +1,25 @@
+---
+/** One card per field the projects cover, with links to their documentation. */
+import { areas } from "../data/areas.ts";
+import { findProject } from "../lib/ecosystem.ts";
+
+const cards = areas.map((area) => ({
+  ...area,
+  projects: area.projects.map(findProject),
+}));
+---
+
+<ul class="doc-grid">
+  {cards.map(({ title, summary, languages, projects }) => (
+    <li class="doc">
+      <h3>{title}</h3>
+      <p>{summary}</p>
+      <p class="langs">{languages}</p>
+      <p class="reg">
+        {projects.map(({ name, docsUrl }) => (
+          <a href={docsUrl}>{name}</a>
+        ))}
+      </p>
+    </li>
+  ))}
+</ul>

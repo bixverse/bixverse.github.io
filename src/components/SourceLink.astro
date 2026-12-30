@@ -1,0 +1,13 @@
+---
+/** Links to the file a figure was copied from. */
+import type { Source } from "../data/benchmarks.ts";
+import { sourceLabel, sourceUrl } from "../lib/benchmarks.ts";
+
+interface Props {
+  source: Source;
+}
+
+const { source } = Astro.props;
+---
+
+<a href={sourceUrl(source)}>{sourceLabel(source)}</a>

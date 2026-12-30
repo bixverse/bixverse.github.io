@@ -1,0 +1,49 @@
+---
+/** A card on the landing page: our figure above the one it is measured against. */
+import { parseFigure } from "../lib/benchmarks.ts";
+
+/** One figure of the card. */
+interface Run {
+  label: string;
+  /** As the source prints it. */
+  figure: string;
+}
+
+interface Props {
+  title: string;
+  /** Where the title leads, the benchmark's own section. */
+  href: string;
+  /** The method's documentation. */
+  docsUrl: string;
+  docsLabel: string;
+  unit: "s" | "GB";
+  /** Ours first. */
+  runs: readonly Run[];
+}
+
+const { title, href, docsUrl, docsLabel, unit, runs } = Astro.props;
+const longest = Math.max(...runs.map((run) => parseFigure(run.figure)));
+
+/** Length of a bar relative to the longest one, as the CSS reads it. */
+function barStyle(figure: string): string {
+  return `--w: ${(parseFigure(figure) / longest).toFixed(4)}`;
+}
+---
+
+<li class="versus">
+  <h3>
+    <a href={href}>{title}</a>
+  </h3>
+  {runs.map(({ label, figure }, i) => (
+    <p class:list={["run", i === 0 && "own"]}>
+      <b>
+        {figure}&nbsp;{unit}
+      </b>{" "}
+      <span>{label}</span>
+      <i style={barStyle(figure)}></i>
+    </p>
+  ))}
+  <p class="line">
+    Docs: <a href={docsUrl}>{docsLabel}</a>
+  </p>
+</li>

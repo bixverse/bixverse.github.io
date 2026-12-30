@@ -1,17 +1,36 @@
 ---
-/*
- * The crab's stage (src/ascii/crab.ts), decoration only. One still each is drawn here at build time, the same at every width, so a crab stands there with scripting off; src/ascii/play.ts then plays it across the whole band.
+/**
+ * The crab's stage, decoration only. One still is drawn here at build time, the
+ * same at every width, so a crab stands there without scripting too;
+ * src/scripts/crab-player.ts then plays it across the whole band.
  */
 import { snapshot } from "ascii.rest/kit";
-import { crab } from "../ascii/crab";
-import { INKS, layers } from "../ascii/layers";
-interface Props { where: "hero" | "foot" }
+
+import { createCrab } from "../ascii/crab.ts";
+import { INKS, splitByInk } from "../ascii/inks.ts";
+
+interface Props {
+  /** The hero, or the playground at the foot of the page. */
+  where: "hero" | "foot";
+}
+
+const STAGES = {
+  hero: { columns: 88, rows: 22, size: 1.1 },
+  foot: { columns: 64, rows: 18, size: 1, sandRows: 2 },
+};
+
 const { where } = Astro.props;
-const stills = (where === "hero" ? [["", 88, 22, 1.1]] : [["", 64, 18, 1]]) as [string, number, number, number][];
+const still = snapshot(createCrab(STAGES[where]).piece, 0);
+if (!still.color) throw new Error("The still of the crab has no colours");
+const texts = splitByInk(still.text, still.color);
 ---
-<div class:list={["crab", `crab-${where}`]} data-crab={where} aria-hidden="true">
-  {stills.map(([name, cols, rows, size]) => {
-    const shot = snapshot(crab(cols, rows, size, { sand: where === "foot" ? 2 : 0 }).piece, 0);
-    return <div class:list={["crab-still", name]}>{layers(shot.text, shot.color!).map((text, i) => <pre class={`a-${INKS[i]}`}>{text}</pre>)}</div>;
-  })}
+
+<div
+  class:list={["crab", `crab-${where}`]}
+  data-crab={where}
+  aria-hidden="true"
+>
+  <div class="crab-still">
+    {texts.map((text, i) => <pre class={`a-${INKS[i]}`}>{text}</pre>)}
+  </div>
 </div>

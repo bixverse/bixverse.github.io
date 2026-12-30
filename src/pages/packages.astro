@@ -1,23 +1,42 @@
 ---
-import Base from "../layouts/Base.astro";
 import Cmd from "../components/Cmd.astro";
 import DocCards from "../components/DocCards.astro";
 import Stack from "../components/Stack.astro";
-import { ecosystem, start } from "../data/site";
+import { ecosystem, startPicks } from "../data/ecosystem.ts";
+import Base from "../layouts/Base.astro";
+import { findProject } from "../lib/ecosystem.ts";
 
-const all = ecosystem.flatMap((g) => g.rows);
-const picks = start.map(([ask, name, say, cmd]) => ({ ask, say, cmd, ...all.find((r) => r.name === name)! }));
-const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+/** Turns a heading into an anchor. */
+function toAnchor(heading: string): string {
+  return heading.toLowerCase().replace(/[^a-z]+/g, "-");
+}
+
+const picks = startPicks.map((pick) => ({
+  ...pick,
+  project: findProject(pick.project),
+}));
+const groups = ecosystem.map((group) => ({
+  ...group,
+  anchor: toAnchor(group.title),
+}));
 ---
 
-<Base title="bixverse packages" description="Pick the bixverse package you need, for Python, R or Rust.">
+<Base
+  title="bixverse packages"
+  description="Every bixverse package for Python, R and Rust: single cell, vector search, embeddings, clustering, differential expression, enrichment and networks."
+>
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Packages</h1>
-      <p class="lede">Built around single cell. Each piece also works on its own.</p>
+      <p class="lede">
+        Single cell, vector search, embeddings, statistics and networks. Each
+        package works on its own.
+      </p>
       <nav class="jump" aria-label="On this page">
         <a href="#start-here">Start here</a>
-        {ecosystem.map((g) => <a href={`#${id(g.title)}`}>{g.title}</a>)}
+        {groups.map(({ anchor, title }) => (
+          <a href={`#${anchor}`}>{title}</a>
+        ))}
         <a href="#workspace">Inside bixverse-rs</a>
       </nav>
     </div>
@@ -27,23 +46,35 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
     <div class="wrap stackup">
       <h2 id="start-here">Start here</h2>
       <ul class="doc-grid">
-        {picks.map((p, i) => (
+        {picks.map(({ question, answer, command, project }, i) => (
           <li class="doc">
-            <h3>{p.ask}</h3>
-            <p>{p.say}</p>
-            <Cmd id={`cmd-pick-${i}`} cmd={p.cmd} what={`the command for "${p.ask}"`} />
-            <p class="reg"><a href={p.docs}>Docs</a>{p.docs !== p.repo && <a href={p.repo}>GitHub</a>}</p>
+            <h3>{question}</h3>
+            <p>{answer}</p>
+            <Cmd
+              id={`cmd-pick-${i}`}
+              cmd={command}
+              what={`the command for "${question}"`}
+            />
+            <p class="reg">
+              <a href={project.docsUrl}>Docs</a>
+              {project.docsUrl !== project.repoUrl && (
+                <a href={project.repoUrl}>GitHub</a>
+              )}
+            </p>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  {ecosystem.map((group, g) => (
-    <section class={g % 2 ? "group alt" : "group"} aria-labelledby={id(group.title)}>
+  {groups.map(({ anchor, title, summary, projects }, i) => (
+    <section class={i % 2 ? "group alt" : "group"} aria-labelledby={anchor}>
       <div class="wrap stackup">
-        <h2 id={id(group.title)}>{group.title}</h2>
-        <DocCards rows={group.rows} />
+        <div class="lead wide">
+          <h2 id={anchor}>{title}</h2>
+          <p>{summary}</p>
+        </div>
+        <DocCards projects={projects} />
       </div>
     </section>
   ))}

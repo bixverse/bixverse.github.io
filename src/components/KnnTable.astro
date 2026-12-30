@@ -1,0 +1,45 @@
+---
+/** Every CPU row of the neighbour search benchmark. */
+import { RECALL_TARGETS, knnResults } from "../data/benchmarks.ts";
+import ScrollTable from "./ScrollTable.astro";
+
+const cpuResults = knnResults.filter(
+  ({ library }) => !/_(gpu|mlx)$/.test(library),
+);
+---
+
+<ScrollTable label="Neighbour search table">
+  <thead>
+    <tr>
+      <th scope="col">Method</th>
+      <th scope="col" class="libcol">
+        Library
+      </th>
+      <th scope="col" class="num mem">
+        Peak MiB
+      </th>
+      {RECALL_TARGETS.map((recall) => (
+        <th scope="col" class="num">
+          {recall}
+        </th>
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {cpuResults.map(({ method, library, peakMib, seconds }) => (
+      <tr class={library === "ann_search" ? "own" : undefined}>
+        <td>
+          <code>{method}</code>
+          <code class="lib">{library}</code>
+        </td>
+        <td class="libcol">
+          <code>{library}</code>
+        </td>
+        <td class="num mem">{peakMib.toLocaleString("en-GB")}</td>
+        {RECALL_TARGETS.map((recall) => (
+          <td class="num">{seconds[recall]?.toFixed(1) ?? "n/a"}</td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</ScrollTable>

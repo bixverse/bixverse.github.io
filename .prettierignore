@@ -1,0 +1,7 @@
+dist/
+.astro/
+.claude/
+package-lock.json
+*.md
+*.css
+*.yml

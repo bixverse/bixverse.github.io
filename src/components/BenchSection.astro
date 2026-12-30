@@ -1,0 +1,37 @@
+---
+/**
+ * A section of the benchmark pages: heading, summary, figures, and the setup
+ * folded away. Slots: the figures, "foot" for the source line and "notes" for
+ * the fold.
+ */
+interface Props {
+  /** The section's anchor. */
+  id: string;
+  title: string;
+  summary: string;
+  /** Title of the fold. */
+  notesTitle?: string;
+}
+
+const { id, title, summary, notesTitle = "Setup and caveats" } = Astro.props;
+const headingId = `h-${id}`;
+---
+
+<section class="bench" id={id} aria-labelledby={headingId}>
+  <div class="wrap">
+    <div class="lead wide">
+      <h2 id={headingId}>{title}</h2>
+      <p>{summary}</p>
+    </div>
+    <slot />
+    <p class="table-foot">
+      <slot name="foot" />
+    </p>
+    {Astro.slots.has("notes") && (
+      <details class="fold">
+        <summary>{notesTitle}</summary>
+        <slot name="notes" />
+      </details>
+    )}
+  </div>
+</section>
