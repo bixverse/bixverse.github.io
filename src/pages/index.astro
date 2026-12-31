@@ -21,7 +21,6 @@ import { docs } from "../data/links.ts";
 import { toolTopics } from "../data/tool-benchmarks.ts";
 import Base from "../layouts/Base.astro";
 import { findBar, findGroup, findTopic, sourceUrl } from "../lib/benchmarks.ts";
-import { keepUnits } from "../lib/text.ts";
 
 type Card = ComponentProps<typeof VersusCard>;
 
@@ -31,18 +30,13 @@ interface CardPick {
   /** Topic and group that hold the two bars. */
   topic: string;
   group: string;
+  /** The other bar, where it is not the one of the side. */
+  other?: string;
   /** Shows the peak memory of the bars instead of their times. */
   showsPeak?: boolean;
   /** Page in the documentation of the side's language. */
   docsPage: string;
   docsLabel: string;
-}
-
-/** The tool named beside ours at 100k cells. */
-interface SmallRun {
-  /** Start of the sentence, up to the figures. */
-  lead: string;
-  other: string;
 }
 
 /** The cards on one side of the CPU/GPU toggle, in one language. */
@@ -55,8 +49,6 @@ interface CardSide {
   /** Labels of our bar and of the one beside it. */
   ours: string;
   other: string;
-  /** The run at 100k cells, for a sentence. */
-  smallRun?: SmallRun;
   picks: readonly CardPick[];
 }
 
@@ -75,20 +67,34 @@ const CARD_SIDES: readonly CardSide[] = [
     language: "python",
     docsRoot: docs.python,
     summary:
-      "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
+      "Simulated cells, 8 cores, 24 GB. The single steps are at 1M, where brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
     ours: "bixverse (Python)",
     other: "Scanpy",
-    smallRun: { lead: "At 100k cells, against Scanpy", other: "Scanpy" },
     picks: [
       {
-        title: "Whole run",
+        title: "Whole run, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        docsPage: "vignettes/pbmc_single_cell/",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Peak memory, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        showsPeak: true,
+        docsPage: "vignettes/single_cell_io/",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Whole run, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         docsPage: "vignettes/single_cell_big_data/",
         docsLabel: "Scaling to millions of cells",
       },
       {
-        title: "Peak memory",
+        title: "Peak memory, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         showsPeak: true,
@@ -130,23 +136,36 @@ const CARD_SIDES: readonly CardSide[] = [
     language: "r",
     docsRoot: docs.r,
     summary:
-      "1M simulated cells, 8 cores, 24 GB. Standard Seurat runs out of memory at this size, so this is Seurat with BPCells. It reads mtx, bixverse h5ad.",
+      "Simulated cells, 8 cores, 24 GB. Standard Seurat runs out of memory at 1M, so from there it is Seurat with BPCells, which reads mtx where bixverse reads h5ad. The single steps are at 1M.",
     ours: "bixverse (R)",
     other: "Seurat BPCells",
-    smallRun: {
-      lead: "At 100k cells, where standard Seurat still fits in memory",
-      other: "Seurat",
-    },
     picks: [
       {
-        title: "Whole run",
+        title: "Whole run, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        other: "Seurat",
+        docsPage: "articles/pbmc_single_cell.html",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Peak memory, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        other: "Seurat",
+        showsPeak: true,
+        docsPage: "articles/single_cell_io.html",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Whole run, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         docsPage: "articles/single_cell_big_data.html",
         docsLabel: "1 million cells on a laptop",
       },
       {
-        title: "Peak memory",
+        title: "Peak memory, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         showsPeak: true,
@@ -313,7 +332,7 @@ const LANGUAGE_PACKAGES: readonly Project[] = [
  */
 function toWorkflowCard(side: CardSide, pick: CardPick): Card {
   const group = findGroup(findTopic(workflowTopics, pick.topic), pick.group);
-  const runs = [side.ours, side.other].map((label) => {
+  const runs = [side.ours, pick.other ?? side.other].map((label) => {
     const bar = findBar(group, label);
     const figure = pick.showsPeak ? bar.peakGb : bar.seconds;
     if (!figure) throw new Error(`No peak for "${label}" in "${group.name}"`);
@@ -327,24 +346,6 @@ function toWorkflowCard(side: CardSide, pick: CardPick): Card {
     unit: pick.showsPeak ? "GB" : "s",
     runs,
   };
-}
-
-/**
- * Writes the sentence on the run at 100k cells.
- *
- * @param side - The side it is on, which names our bar.
- * @returns The sentence, or undefined if the side has no such run.
- * @throws If a bar is missing.
- */
-function describeSmallRun(side: CardSide): string | undefined {
-  if (!side.smallRun) return undefined;
-  const topic = findTopic(workflowTopics, "end-to-end");
-  const group = findGroup(topic, "100k simulated cells");
-  const ours = findBar(group, side.ours);
-  const other = findBar(group, side.smallRun.other);
-  return keepUnits(
-    `${side.smallRun.lead}: ${ours.seconds} s against ${other.seconds} s, ${ours.peakGb} GB against ${other.peakGb} GB.`,
-  );
 }
 
 /**
@@ -405,7 +406,6 @@ function largeRunTime(label: string): string {
 const sides = CARD_SIDES.map((side) => ({
   hardware: side.hardware,
   language: side.language,
-  smallRun: describeSmallRun(side),
   summary: side.summary,
   cards: side.picks.map((pick) => toWorkflowCard(side, pick)),
 }));
@@ -486,12 +486,11 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
       <div class="versus-language" data-hw="cpu">
         <LanguageSwitch legend="Show benchmarks for" />
       </div>
-      {sides.map(({ hardware, language, summary, smallRun, cards }) => (
+      {sides.map(({ hardware, language, summary, cards }) => (
         <div data-hw={hardware} data-language={language}>
           <p class="hw-line">
             {summary} <a href={stepsSourceUrl}>Source</a>
           </p>
-          {smallRun && <p class="hw-line">{smallRun}</p>}
           <ul class="versus-grid">
             {cards.map((card) => (
               <VersusCard {...card} />

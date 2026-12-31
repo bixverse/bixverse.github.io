@@ -350,54 +350,6 @@ export const workflowTopics: readonly WorkflowTopic[] = [
         ],
       },
       {
-        name: "987,585 PBMCs, Parse Biosciences",
-        bars: [
-          { label: "brisc", seconds: "31", highlighted: false, peakGb: "17.8" },
-          {
-            label: "bixverse (Python)",
-            seconds: "34",
-            highlighted: true,
-            peakGb: "8.1",
-          },
-          {
-            label: "bixverse (R)",
-            seconds: "40",
-            highlighted: true,
-            peakGb: "8.3",
-          },
-          {
-            label: "Scanpy + scbix",
-            seconds: "147",
-            highlighted: true,
-            peakGb: "23.9",
-          },
-          {
-            label: "Scanpy",
-            seconds: "316",
-            highlighted: false,
-            peakGb: "23.9",
-          },
-          {
-            label: "omicverse, disk",
-            seconds: "1,028",
-            highlighted: false,
-            peakGb: "6.9",
-          },
-          {
-            label: "CyteArc",
-            seconds: "1,266",
-            highlighted: false,
-            peakGb: "11.1",
-          },
-          {
-            label: "Seurat BPCells",
-            seconds: "3,014",
-            highlighted: false,
-            peakGb: "9.6",
-          },
-        ],
-      },
-      {
         name: "100k simulated cells",
         bars: [
           { label: "brisc", seconds: "4", highlighted: false, peakGb: "1.2" },
@@ -466,6 +418,54 @@ export const workflowTopics: readonly WorkflowTopic[] = [
             seconds: "390",
             highlighted: false,
             peakGb: "4.9",
+          },
+        ],
+      },
+      {
+        name: "987,585 PBMCs, Parse Biosciences",
+        bars: [
+          { label: "brisc", seconds: "31", highlighted: false, peakGb: "17.8" },
+          {
+            label: "bixverse (Python)",
+            seconds: "34",
+            highlighted: true,
+            peakGb: "8.1",
+          },
+          {
+            label: "bixverse (R)",
+            seconds: "40",
+            highlighted: true,
+            peakGb: "8.3",
+          },
+          {
+            label: "Scanpy + scbix",
+            seconds: "147",
+            highlighted: true,
+            peakGb: "23.9",
+          },
+          {
+            label: "Scanpy",
+            seconds: "316",
+            highlighted: false,
+            peakGb: "23.9",
+          },
+          {
+            label: "omicverse, disk",
+            seconds: "1,028",
+            highlighted: false,
+            peakGb: "6.9",
+          },
+          {
+            label: "CyteArc",
+            seconds: "1,266",
+            highlighted: false,
+            peakGb: "11.1",
+          },
+          {
+            label: "Seurat BPCells",
+            seconds: "3,014",
+            highlighted: false,
+            peakGb: "9.6",
           },
         ],
       },
