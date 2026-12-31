@@ -6,6 +6,7 @@ import Crab from "../components/Crab.astro";
 import DocCards from "../components/DocCards.astro";
 import Hw from "../components/Hw.astro";
 import Install from "../components/Install.astro";
+import LanguageSwitch from "../components/LanguageSwitch.astro";
 import Script from "../components/Script.astro";
 import VersusCard from "../components/VersusCard.astro";
 import {
@@ -29,16 +30,21 @@ interface CardPick {
   /** Topic and group that hold the two bars. */
   topic: string;
   group: string;
+  /** The other bar, where it is not the one of the side. */
+  other?: string;
   /** Shows the peak memory of the bars instead of their times. */
   showsPeak?: boolean;
-  /** Page in the Python documentation. */
+  /** Page in the documentation of the side's language. */
   docsPage: string;
   docsLabel: string;
 }
 
-/** The cards on one side of the CPU/GPU toggle. */
+/** The cards on one side of the CPU/GPU toggle, in one language. */
 interface CardSide {
   hardware: Hardware;
+  /** Side of the Python/R switch; undefined where there is only one. */
+  language?: "python" | "r";
+  docsRoot: string;
   summary: string;
   /** Labels of our bar and of the one beside it. */
   ours: string;
@@ -58,20 +64,37 @@ interface ToolPick {
 const CARD_SIDES: readonly CardSide[] = [
   {
     hardware: "cpu",
+    language: "python",
+    docsRoot: docs.python,
     summary:
-      "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
-    ours: "bixverse",
+      "Simulated cells, 8 cores, 24 GB. The single steps are at 1M, where brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
+    ours: "bixverse (Python)",
     other: "Scanpy",
     picks: [
       {
-        title: "Whole run",
+        title: "Whole run, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        docsPage: "vignettes/pbmc_single_cell/",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Peak memory, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        showsPeak: true,
+        docsPage: "vignettes/single_cell_io/",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Whole run, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         docsPage: "vignettes/single_cell_big_data/",
         docsLabel: "Scaling to millions of cells",
       },
       {
-        title: "Peak memory",
+        title: "Peak memory, 1M cells",
         topic: "end-to-end",
         group: "1M simulated cells",
         showsPeak: true,
@@ -109,9 +132,81 @@ const CARD_SIDES: readonly CardSide[] = [
     ],
   },
   {
-    hardware: "gpu",
+    hardware: "cpu",
+    language: "r",
+    docsRoot: docs.r,
     summary:
-      "bixverse on an M1 Max GPU against its own CPU run, 1M simulated cells.",
+      "Simulated cells, 8 cores, 24 GB. Standard Seurat runs out of memory at 1M, so from there it is Seurat with BPCells, which reads mtx where bixverse reads h5ad. The single steps are at 1M.",
+    ours: "bixverse (R)",
+    other: "Seurat BPCells",
+    picks: [
+      {
+        title: "Whole run, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        other: "Seurat",
+        docsPage: "articles/pbmc_single_cell.html",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Peak memory, 100k cells",
+        topic: "end-to-end",
+        group: "100k simulated cells",
+        other: "Seurat",
+        showsPeak: true,
+        docsPage: "articles/single_cell_io.html",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Whole run, 1M cells",
+        topic: "end-to-end",
+        group: "1M simulated cells",
+        docsPage: "articles/single_cell_big_data.html",
+        docsLabel: "1 million cells on a laptop",
+      },
+      {
+        title: "Peak memory, 1M cells",
+        topic: "end-to-end",
+        group: "1M simulated cells",
+        showsPeak: true,
+        docsPage: "articles/single_cell_io.html",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Neighbour graph",
+        topic: "steps",
+        group: "Neighbour graph",
+        docsPage: "articles/knn_searches.html",
+        docsLabel: "kNN searches",
+      },
+      {
+        title: "UMAP",
+        topic: "steps",
+        group: "UMAP",
+        docsPage: "articles/single_cell_visualisation.html",
+        docsLabel: "Plotting",
+      },
+      {
+        title: "Leiden clustering",
+        topic: "steps",
+        group: "Leiden clustering",
+        docsPage: "articles/pbmc_single_cell.html",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Marker genes",
+        topic: "steps",
+        group: "Marker genes",
+        docsPage: "articles/differential_expression.html",
+        docsLabel: "Differential expression",
+      },
+    ],
+  },
+  {
+    hardware: "gpu",
+    docsRoot: docs.python,
+    summary:
+      "bixverse for Python on an M1 Max GPU against its own CPU run, 1M simulated cells.",
     ours: "GPU, wgpu",
     other: "CPU",
     picks: [
@@ -237,7 +332,7 @@ const LANGUAGE_PACKAGES: readonly Project[] = [
  */
 function toWorkflowCard(side: CardSide, pick: CardPick): Card {
   const group = findGroup(findTopic(workflowTopics, pick.topic), pick.group);
-  const runs = [side.ours, side.other].map((label) => {
+  const runs = [side.ours, pick.other ?? side.other].map((label) => {
     const bar = findBar(group, label);
     const figure = pick.showsPeak ? bar.peakGb : bar.seconds;
     if (!figure) throw new Error(`No peak for "${label}" in "${group.name}"`);
@@ -246,7 +341,7 @@ function toWorkflowCard(side: CardSide, pick: CardPick): Card {
   return {
     title: pick.title,
     href: `/benchmarks/#${pick.topic}`,
-    docsUrl: `${docs.python}${pick.docsPage}`,
+    docsUrl: `${side.docsRoot}${pick.docsPage}`,
     docsLabel: pick.docsLabel,
     unit: pick.showsPeak ? "GB" : "s",
     runs,
@@ -310,6 +405,7 @@ function largeRunTime(label: string): string {
 
 const sides = CARD_SIDES.map((side) => ({
   hardware: side.hardware,
+  language: side.language,
   summary: side.summary,
   cards: side.picks.map((pick) => toWorkflowCard(side, pick)),
 }));
@@ -328,7 +424,7 @@ const toolCards: Card[] = [
   },
 ];
 
-const cappedTime = largeRunTime("bixverse, 24 GiB cap");
+const cappedTime = largeRunTime("bixverse (Python), 24 GiB cap");
 const cyteArcTime = largeRunTime("CyteArc");
 const projectCount = ecosystem.flatMap((group) => group.projects).length;
 const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
@@ -367,10 +463,10 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
         <h2 id="h-large-run">9.7 million cells, 24&nbsp;GiB of memory</h2>
         <p>
           One gzipped h5ad with about 226&nbsp;GB of counts, on a MacBook
-          without the GPU. bixverse takes it through QC, Harmony, Leiden, marker
-          genes and UMAP in {cappedTime}, and 9.3 million cells are left after
-          QC. Of the other tools we tried, only CyteArc finishes. It takes{" "}
-          {cyteArcTime}, with a 46&nbsp;GiB cap.
+          without the GPU. bixverse for Python takes it through QC, Harmony,
+          Leiden, marker genes and UMAP in {cappedTime}, and 9.3 million cells
+          are left after QC. Of the other tools we tried, only CyteArc finishes.
+          It takes {cyteArcTime}, with a 46&nbsp;GiB cap.
         </p>
         <p class="links">
           <a class="more" href="/benchmarks/#cells-10m">
@@ -387,8 +483,11 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
         <h2 id="h-proof">Single-cell benchmarks</h2>
         <Hw />
       </div>
-      {sides.map(({ hardware, summary, cards }) => (
-        <div data-hw={hardware}>
+      <div class="versus-language" data-hw="cpu">
+        <LanguageSwitch legend="Show benchmarks for" />
+      </div>
+      {sides.map(({ hardware, language, summary, cards }) => (
+        <div data-hw={hardware} data-language={language}>
           <p class="hw-line">
             {summary} <a href={stepsSourceUrl}>Source</a>
           </p>

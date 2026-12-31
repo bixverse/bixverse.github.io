@@ -128,7 +128,7 @@ export const KNN_SOURCE: Source = {
 };
 
 /** Commit of single-cell-benchmark that every workflow figure comes from. */
-const SINGLE_CELL_COMMIT = "a83cfdba8ff5074e667873c49a4622e90418df71";
+const SINGLE_CELL_COMMIT = "356a8971052b8f206a15a6216e8a37a42c4cba0a";
 
 /**
  * Points at a file of the single-cell-benchmark repository.
@@ -290,21 +290,27 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     hardware: "cpu",
     title: "Whole run",
     summary:
-      "Load to UMAP and marker genes. 8 cores, 24 GB, peak memory beside the time.",
+      "Load to UMAP and marker genes. 8 cores, 24 GB, peak memory beside the time. The R and Python packages wrap the same Rust, so they take about as long. At 100k cells the in-memory tools finish too.",
     notes:
-      "Docker on a MacBook M1 Max, from h5ad except Seurat BPCells, which reads mtx. Times leave out t-SNE, peaks include it where it finished. bixverse 0.7.0 in Python, Scanpy 1.13.0, scbix 0.3.1, Seurat 6.0.1, CyteArc 1.5.0, brisc 0.3.0, omicverse 2.5.0. One run and one simulation seed, by bixverse’s author. brisc ranks markers by detection rate, without a test. Scanpy dask is faster from a Zarr copy.",
+      "Docker on a MacBook M1 Max, from h5ad except Seurat BPCells, which reads mtx. From mtx, bixverse in R takes 44 s at 1M. Times leave out t-SNE, peaks include it where it finished. bixverse 0.11.0 in R and 0.7.0 in Python, Scanpy 1.13.0, scbix 0.3.1, scrapper 1.8.0, Seurat 6.0.1, CyteArc 1.5.0, brisc 0.3.0, omicverse 2.5.0. One run and one simulation seed, by bixverse’s author. brisc ranks markers by detection rate, without a test. Scanpy dask is faster from a Zarr copy.",
     source: singleCellSource("README.md"),
     groups: [
       {
         name: "1M simulated cells",
         bars: [
           {
-            label: "bixverse",
+            label: "bixverse (Python)",
             seconds: "39",
             highlighted: true,
             peakGb: "7.9",
           },
           { label: "brisc", seconds: "39", highlighted: false, peakGb: "16.2" },
+          {
+            label: "bixverse (R)",
+            seconds: "41",
+            highlighted: true,
+            peakGb: "8.2",
+          },
           {
             label: "Scanpy + scbix",
             seconds: "167",
@@ -344,14 +350,92 @@ export const workflowTopics: readonly WorkflowTopic[] = [
         ],
       },
       {
+        name: "100k simulated cells",
+        bars: [
+          { label: "brisc", seconds: "4", highlighted: false, peakGb: "1.2" },
+          {
+            label: "bixverse (Python)",
+            seconds: "5",
+            highlighted: true,
+            peakGb: "1.0",
+          },
+          {
+            label: "bixverse (R)",
+            seconds: "6",
+            highlighted: true,
+            peakGb: "1.1",
+          },
+          {
+            label: "Scanpy + scbix",
+            seconds: "39",
+            highlighted: true,
+            peakGb: "2.5",
+          },
+          {
+            label: "scrapper",
+            seconds: "80",
+            highlighted: false,
+            peakGb: "5.7",
+          },
+          {
+            label: "omicverse",
+            seconds: "100",
+            highlighted: false,
+            peakGb: "6.9",
+          },
+          {
+            label: "Scanpy",
+            seconds: "105",
+            highlighted: false,
+            peakGb: "3.2",
+          },
+          {
+            label: "omicverse, disk",
+            seconds: "108",
+            highlighted: false,
+            peakGb: "3.6",
+          },
+          {
+            label: "Seurat",
+            seconds: "109",
+            highlighted: false,
+            peakGb: "8.9",
+          },
+          {
+            label: "CyteArc",
+            seconds: "162",
+            highlighted: false,
+            peakGb: "7.8",
+          },
+          {
+            label: "Seurat BPCells",
+            seconds: "218",
+            highlighted: false,
+            peakGb: "2.4",
+          },
+          {
+            label: "Scanpy dask",
+            seconds: "390",
+            highlighted: false,
+            peakGb: "4.9",
+          },
+        ],
+      },
+      {
         name: "987,585 PBMCs, Parse Biosciences",
         bars: [
           { label: "brisc", seconds: "31", highlighted: false, peakGb: "17.8" },
           {
-            label: "bixverse",
+            label: "bixverse (Python)",
             seconds: "34",
             highlighted: true,
             peakGb: "8.1",
+          },
+          {
+            label: "bixverse (R)",
+            seconds: "40",
+            highlighted: true,
+            peakGb: "8.3",
           },
           {
             label: "Scanpy + scbix",
@@ -393,13 +477,14 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     title: "Step by step",
     summary: "The steps that take the time, 1M simulated cells.",
     notes:
-      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its readers, kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Seurat and CyteArc. Marker genes leave out brisc and omicverse, which run no test.",
+      "Each framework runs its own settings. Scanpy + scbix is Scanpy with its readers, kNN, UMAP and DGE swapped for scbix’s. UMAP optimises on one thread in Seurat and CyteArc. Marker genes in Seurat BPCells include turning the data gene-major. Marker genes leave out brisc and omicverse, which run no test.",
     source: singleCellSource("docs/results_1m.md"),
     groups: [
       {
         name: "Neighbour graph",
         bars: [
-          { label: "bixverse", seconds: "7.7", highlighted: true },
+          { label: "bixverse (R)", seconds: "7.5", highlighted: true },
+          { label: "bixverse (Python)", seconds: "7.7", highlighted: true },
           { label: "brisc", seconds: "14.8", highlighted: false },
           { label: "omicverse, disk", seconds: "22.9", highlighted: false },
           { label: "Scanpy + scbix", seconds: "34.6", highlighted: true },
@@ -411,7 +496,8 @@ export const workflowTopics: readonly WorkflowTopic[] = [
       {
         name: "UMAP",
         bars: [
-          { label: "bixverse", seconds: "5.6", highlighted: true },
+          { label: "bixverse (Python)", seconds: "5.6", highlighted: true },
+          { label: "bixverse (R)", seconds: "5.8", highlighted: true },
           { label: "brisc", seconds: "6.8", highlighted: false },
           { label: "Scanpy + scbix", seconds: "6.7", highlighted: true },
           { label: "omicverse, disk", seconds: "78.5", highlighted: false },
@@ -425,7 +511,8 @@ export const workflowTopics: readonly WorkflowTopic[] = [
         bars: [
           { label: "brisc", seconds: "1.2", highlighted: false },
           { label: "omicverse, disk", seconds: "2.9", highlighted: false },
-          { label: "bixverse", seconds: "2.9", highlighted: true },
+          { label: "bixverse (Python)", seconds: "2.9", highlighted: true },
+          { label: "bixverse (R)", seconds: "3.4", highlighted: true },
           { label: "CyteArc", seconds: "20.4", highlighted: false },
           { label: "Scanpy", seconds: "42.0", highlighted: false },
           { label: "Seurat BPCells", seconds: "303.0", highlighted: false },
@@ -434,7 +521,8 @@ export const workflowTopics: readonly WorkflowTopic[] = [
       {
         name: "Marker genes",
         bars: [
-          { label: "bixverse", seconds: "3.6", highlighted: true },
+          { label: "bixverse (Python)", seconds: "3.6", highlighted: true },
+          { label: "bixverse (R)", seconds: "4.0", highlighted: true },
           { label: "Scanpy + scbix", seconds: "4.6", highlighted: true },
           { label: "CyteArc", seconds: "21.8", highlighted: false },
           { label: "Scanpy", seconds: "35.1", highlighted: false },
@@ -445,7 +533,8 @@ export const workflowTopics: readonly WorkflowTopic[] = [
         name: "Harmony",
         bars: [
           { label: "brisc", seconds: "1.8", highlighted: false },
-          { label: "bixverse", seconds: "2.2", highlighted: true },
+          { label: "bixverse (Python)", seconds: "2.2", highlighted: true },
+          { label: "bixverse (R)", seconds: "2.3", highlighted: true },
           { label: "Scanpy", seconds: "9.6", highlighted: false },
           { label: "Seurat BPCells", seconds: "118.2", highlighted: false },
           { label: "CyteArc", seconds: "232.8", highlighted: false },
@@ -461,7 +550,7 @@ export const workflowTopics: readonly WorkflowTopic[] = [
     summary:
       "bixverse on the GPU against bixverse on the CPU. Loading, Leiden and marker genes stay on the CPU, so the whole run gains little.",
     notes:
-      "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Without t-SNE. Up to 1M: simulated cells, from mtx. 9.7M: Parse Biosciences PBMCs, from h5ad, with a peak footprint of 30.4 GiB on the CPU, 49.0 GiB on wgpu and 42.2 GiB on MLX. bixverse and bixverse-gpu 0.7.0. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
+      "MacBook M1 Max, macOS, outside Docker and without a memory cap, so these times and peaks do not compare with the CPU side. 8 CPU threads. Without t-SNE. Up to 1M: simulated cells, from mtx. 9.7M: Parse Biosciences PBMCs, from h5ad, with a peak footprint of 30.4 GiB on the CPU, 49.0 GiB on wgpu and 42.2 GiB on MLX. bixverse and bixverse-gpu 0.7.0, both for Python. wgpu is what the bixverse-gpu wheel runs; MLX is experimental, Apple only and built from source. One run.",
     source: singleCellSource("docs/results_1m.md"),
     extraSource: singleCellSource("docs/results_10m.md"),
     groups: [
@@ -620,12 +709,20 @@ export const workflowTopics: readonly WorkflowTopic[] = [
 /** README.md, "Speed and memory". */
 export const sizeResults: readonly SizeResult[] = [
   {
-    label: "bixverse",
+    label: "bixverse (Python)",
     sourceRow: "bixverse-py",
     seconds100k: "5",
     seconds500k: "19",
     seconds1m: "39",
     peakGb: "7.9",
+  },
+  {
+    label: "bixverse (R)",
+    sourceRow: "bixverse (R)",
+    seconds100k: "6",
+    seconds500k: "21",
+    seconds1m: "41",
+    peakGb: "8.2",
   },
   {
     label: "brisc",
@@ -702,13 +799,18 @@ export const sizeResults: readonly SizeResult[] = [
 ];
 
 export const LARGE_RUN_NOTES =
-  "Docker on a MacBook M1 Max, no GPU, one run each, each tool on its own defaults. Harmony on the donors, Leiden, marker genes for five cytokines against PBS, UMAP. CyteArc and Seurat BPCells get 4 h per step, the others 60 min. Scanpy dask reads a Zarr copy, and the conversion is not timed. Only bixverse was run at 24 GiB, a cap on the container on a 64 GB machine. Against Parse’s cell types the ARI is level (bixverse 0.36 to 0.39, CyteArc 0.38) and CyteArc’s clusters are purer (0.86 against 0.74 to 0.79).";
+  "Docker on a MacBook M1 Max, no GPU, one run each, each tool on its own defaults. Harmony on the donors, Leiden, marker genes for five cytokines against PBS, UMAP. CyteArc and Seurat BPCells get 4 h per step, the others 60 min. Scanpy dask reads a Zarr copy, and the conversion is not timed. The R package has no run at this size yet. Only bixverse was run at 24 GiB, a cap on the container on a 64 GB machine. Against Parse’s cell types the ARI is level (bixverse 0.36 to 0.39, CyteArc 0.38) and CyteArc’s clusters are purer (0.86 against 0.74 to 0.79).";
 
 /** README.md, "Parse 10M PBMC", in the source's order. */
 export const largeRunResults: readonly LargeRunResult[] = [
-  { label: "bixverse", outcome: "finished", time: "14 min", peakGib: "22.1" },
   {
-    label: "bixverse, 24 GiB cap",
+    label: "bixverse (Python)",
+    outcome: "finished",
+    time: "14 min",
+    peakGib: "22.1",
+  },
+  {
+    label: "bixverse (Python), 24 GiB cap",
     outcome: "finished",
     time: "13 min",
     peakGib: "21.9",
@@ -738,9 +840,18 @@ export const largeRunResults: readonly LargeRunResult[] = [
 export const scoreResults: readonly ScoreResult[] = [
   {
     hardware: "cpu",
-    label: "bixverse",
+    label: "bixverse (Python)",
     sourceRow: "bixverse-py",
     ari: "0.793",
+    harmonyPurity: "0.969",
+    umapPurity: "0.974",
+    markerPrecision: "0.975",
+  },
+  {
+    hardware: "cpu",
+    label: "bixverse (R)",
+    sourceRow: "bixverse (R)",
+    ari: "0.868",
     harmonyPurity: "0.969",
     umapPurity: "0.974",
     markerPrecision: "0.975",

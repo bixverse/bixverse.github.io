@@ -4,10 +4,10 @@
  * Keeps figures and their units together at a line end.
  *
  * @param text - Plain text.
- * @returns The text with non-breaking spaces before s, min, h and GiB.
+ * @returns The text with non-breaking spaces before s, min, h, GB and GiB.
  */
 export function keepUnits(text: string): string {
-  return text.replace(/(\d) (s|min|h|GiB)\b/g, "$1\u00a0$2");
+  return text.replace(/(\d) (s|min|h|GB|GiB)\b/g, "$1\u00a0$2");
 }
 
 /** A piece of a command line. */

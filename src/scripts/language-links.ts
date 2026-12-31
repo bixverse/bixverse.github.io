@@ -1,4 +1,4 @@
-/** Links to one language of the single-cell page, e.g. /single-cell/#r. */
+/** Links to one side of the Python/R switch, e.g. /single-cell/#r. */
 
 /** Shows the language that the address names, now and when it changes. */
 export function initLanguageLinks(): void {

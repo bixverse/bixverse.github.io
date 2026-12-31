@@ -146,18 +146,22 @@ const knnRows = tableRows(knn).filter((cells) =>
 
 /** Our label to the row in the README tables, where the two differ. */
 const README_ROWS: Readonly<Record<string, string>> = {
-  bixverse: "bixverse-py",
+  "bixverse (Python)": "bixverse-py",
   "omicverse, disk": "omicverse disk",
   "Seurat BPCells": "Seurat BPCells (mtx)",
 };
 
 /** Our label to the column in docs/results_1m.md, where the two differ. */
 const RESULT_COLUMNS: Readonly<Record<string, string>> = {
-  bixverse: "bixverse-py h5ad",
+  "bixverse (Python)": "bixverse-py h5ad",
+  "bixverse (R)": "bixverse (R) h5ad",
   brisc: "brisc h5ad",
   Scanpy: "Scanpy h5ad",
   "Scanpy + scbix": "Scanpy + scbix h5ad",
   CyteArc: "CyteArc h5ad",
+  scrapper: "scrapper h5ad",
+  Seurat: "Seurat std h5ad",
+  omicverse: "omicverse h5ad",
   "omicverse, disk": "omicverse disk",
   CPU: "native CPU",
   "GPU, wgpu": "native wgpu",
@@ -184,8 +188,8 @@ const KNN_LIBRARIES: Readonly<Record<string, string>> = {
 
 /** Our label to the row in the 9.7M cell table, where the two differ. */
 const LARGE_RUN_ROWS: Readonly<Record<string, string>> = {
-  bixverse: "bixverse-py",
-  "bixverse, 24 GiB cap": "bixverse-py, 24 GiB cap",
+  "bixverse (Python)": "bixverse-py",
+  "bixverse (Python), 24 GiB cap": "bixverse-py, 24 GiB cap",
   "Scanpy dask": "Scanpy dask (Zarr)",
 };
 
@@ -223,8 +227,17 @@ function firstWord(group: string): string {
   return group.split(" ", 1)[0] ?? "";
 }
 
-/** Whole runs on the CPU: the two README tables. */
+/** Whole runs on the CPU: the README tables, and the step table at 100k. */
 function lookUpWholeRun(group: string, label: string): SourceFigures {
+  if (group.startsWith("100k")) {
+    // the README tables leave out omicverse in memory
+    const table = section(results1m, "### 100k cells (96,342");
+    const column = RESULT_COLUMNS[label] ?? label;
+    return {
+      seconds: tableCell(table, "total without tSNE", column),
+      peakGb: tableCell(table, "peak GB", column),
+    };
+  }
   const isSimulated = group.startsWith("1M");
   const table = isSimulated ? speed : pbmc;
   const size = isSimulated ? "1M" : "full";

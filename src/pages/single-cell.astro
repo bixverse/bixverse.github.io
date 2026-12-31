@@ -65,7 +65,7 @@ function renderNote(note: string): string {
   <header class="page-head" slot="head">
     <div class="wrap">
       <h1>Single cell</h1>
-      <LanguageSwitch />
+      <LanguageSwitch legend="Show the code in" />
       {sides.map(({ language, install, source }) => (
         <>
           <p class="lede" data-language={language}>
