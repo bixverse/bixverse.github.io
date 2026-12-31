@@ -185,6 +185,13 @@ const sides = (["cpu", "gpu"] as const).map((hardware) => ({
           are the share of a cell’s 15 nearest neighbours in its own group.
           Markers is R-precision on the genes every tool reported.
         </p>
+        {isCpu && (
+          <p slot="notes">
+            Don’t read the gap between the two bixverse rows as R beating
+            Python. The Python run from h5ad finds 13 clusters, the R run 12.
+            From mtx and Zarr, Python finds 12 as well and scores 0.87 like R.
+          </p>
+        )}
       </BenchSection>
     </div>
   ))}
