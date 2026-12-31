@@ -6,6 +6,7 @@ import Crab from "../components/Crab.astro";
 import DocCards from "../components/DocCards.astro";
 import Hw from "../components/Hw.astro";
 import Install from "../components/Install.astro";
+import LanguageSwitch from "../components/LanguageSwitch.astro";
 import Script from "../components/Script.astro";
 import VersusCard from "../components/VersusCard.astro";
 import {
@@ -20,6 +21,7 @@ import { docs } from "../data/links.ts";
 import { toolTopics } from "../data/tool-benchmarks.ts";
 import Base from "../layouts/Base.astro";
 import { findBar, findGroup, findTopic, sourceUrl } from "../lib/benchmarks.ts";
+import { keepUnits } from "../lib/text.ts";
 
 type Card = ComponentProps<typeof VersusCard>;
 
@@ -31,18 +33,30 @@ interface CardPick {
   group: string;
   /** Shows the peak memory of the bars instead of their times. */
   showsPeak?: boolean;
-  /** Page in the Python documentation. */
+  /** Page in the documentation of the side's language. */
   docsPage: string;
   docsLabel: string;
 }
 
-/** The cards on one side of the CPU/GPU toggle. */
+/** The tool named beside ours at 100k cells. */
+interface SmallRun {
+  /** Start of the sentence, up to the figures. */
+  lead: string;
+  other: string;
+}
+
+/** The cards on one side of the CPU/GPU toggle, in one language. */
 interface CardSide {
   hardware: Hardware;
+  /** Side of the Python/R switch; undefined where there is only one. */
+  language?: "python" | "r";
+  docsRoot: string;
   summary: string;
   /** Labels of our bar and of the one beside it. */
   ours: string;
   other: string;
+  /** The run at 100k cells, for a sentence. */
+  smallRun?: SmallRun;
   picks: readonly CardPick[];
 }
 
@@ -58,10 +72,13 @@ interface ToolPick {
 const CARD_SIDES: readonly CardSide[] = [
   {
     hardware: "cpu",
+    language: "python",
+    docsRoot: docs.python,
     summary:
       "1M simulated cells, 8 cores, 24 GB. brisc is as fast as bixverse overall, with twice the memory, and clusters faster.",
-    ours: "bixverse",
+    ours: "bixverse (Python)",
     other: "Scanpy",
+    smallRun: { lead: "At 100k cells, against Scanpy", other: "Scanpy" },
     picks: [
       {
         title: "Whole run",
@@ -109,9 +126,68 @@ const CARD_SIDES: readonly CardSide[] = [
     ],
   },
   {
-    hardware: "gpu",
+    hardware: "cpu",
+    language: "r",
+    docsRoot: docs.r,
     summary:
-      "bixverse on an M1 Max GPU against its own CPU run, 1M simulated cells.",
+      "1M simulated cells, 8 cores, 24 GB. Standard Seurat runs out of memory at this size, so this is Seurat with BPCells. It reads mtx, bixverse h5ad.",
+    ours: "bixverse (R)",
+    other: "Seurat BPCells",
+    smallRun: {
+      lead: "At 100k cells, where standard Seurat still fits in memory",
+      other: "Seurat",
+    },
+    picks: [
+      {
+        title: "Whole run",
+        topic: "end-to-end",
+        group: "1M simulated cells",
+        docsPage: "articles/single_cell_big_data.html",
+        docsLabel: "1 million cells on a laptop",
+      },
+      {
+        title: "Peak memory",
+        topic: "end-to-end",
+        group: "1M simulated cells",
+        showsPeak: true,
+        docsPage: "articles/single_cell_io.html",
+        docsLabel: "Data in and out",
+      },
+      {
+        title: "Neighbour graph",
+        topic: "steps",
+        group: "Neighbour graph",
+        docsPage: "articles/knn_searches.html",
+        docsLabel: "kNN searches",
+      },
+      {
+        title: "UMAP",
+        topic: "steps",
+        group: "UMAP",
+        docsPage: "articles/single_cell_visualisation.html",
+        docsLabel: "Plotting",
+      },
+      {
+        title: "Leiden clustering",
+        topic: "steps",
+        group: "Leiden clustering",
+        docsPage: "articles/pbmc_single_cell.html",
+        docsLabel: "PBMC walkthrough",
+      },
+      {
+        title: "Marker genes",
+        topic: "steps",
+        group: "Marker genes",
+        docsPage: "articles/differential_expression.html",
+        docsLabel: "Differential expression",
+      },
+    ],
+  },
+  {
+    hardware: "gpu",
+    docsRoot: docs.python,
+    summary:
+      "bixverse for Python on an M1 Max GPU against its own CPU run, 1M simulated cells.",
     ours: "GPU, wgpu",
     other: "CPU",
     picks: [
@@ -246,11 +322,29 @@ function toWorkflowCard(side: CardSide, pick: CardPick): Card {
   return {
     title: pick.title,
     href: `/benchmarks/#${pick.topic}`,
-    docsUrl: `${docs.python}${pick.docsPage}`,
+    docsUrl: `${side.docsRoot}${pick.docsPage}`,
     docsLabel: pick.docsLabel,
     unit: pick.showsPeak ? "GB" : "s",
     runs,
   };
+}
+
+/**
+ * Writes the sentence on the run at 100k cells.
+ *
+ * @param side - The side it is on, which names our bar.
+ * @returns The sentence, or undefined if the side has no such run.
+ * @throws If a bar is missing.
+ */
+function describeSmallRun(side: CardSide): string | undefined {
+  if (!side.smallRun) return undefined;
+  const topic = findTopic(workflowTopics, "end-to-end");
+  const group = findGroup(topic, "100k simulated cells");
+  const ours = findBar(group, side.ours);
+  const other = findBar(group, side.smallRun.other);
+  return keepUnits(
+    `${side.smallRun.lead}: ${ours.seconds} s against ${other.seconds} s, ${ours.peakGb} GB against ${other.peakGb} GB.`,
+  );
 }
 
 /**
@@ -310,6 +404,8 @@ function largeRunTime(label: string): string {
 
 const sides = CARD_SIDES.map((side) => ({
   hardware: side.hardware,
+  language: side.language,
+  smallRun: describeSmallRun(side),
   summary: side.summary,
   cards: side.picks.map((pick) => toWorkflowCard(side, pick)),
 }));
@@ -328,7 +424,7 @@ const toolCards: Card[] = [
   },
 ];
 
-const cappedTime = largeRunTime("bixverse, 24 GiB cap");
+const cappedTime = largeRunTime("bixverse (Python), 24 GiB cap");
 const cyteArcTime = largeRunTime("CyteArc");
 const projectCount = ecosystem.flatMap((group) => group.projects).length;
 const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
@@ -367,10 +463,10 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
         <h2 id="h-large-run">9.7 million cells, 24&nbsp;GiB of memory</h2>
         <p>
           One gzipped h5ad with about 226&nbsp;GB of counts, on a MacBook
-          without the GPU. bixverse takes it through QC, Harmony, Leiden, marker
-          genes and UMAP in {cappedTime}, and 9.3 million cells are left after
-          QC. Of the other tools we tried, only CyteArc finishes. It takes{" "}
-          {cyteArcTime}, with a 46&nbsp;GiB cap.
+          without the GPU. bixverse for Python takes it through QC, Harmony,
+          Leiden, marker genes and UMAP in {cappedTime}, and 9.3 million cells
+          are left after QC. Of the other tools we tried, only CyteArc finishes.
+          It takes {cyteArcTime}, with a 46&nbsp;GiB cap.
         </p>
         <p class="links">
           <a class="more" href="/benchmarks/#cells-10m">
@@ -387,11 +483,15 @@ const stepsSourceUrl = sourceUrl(singleCellSource("docs/results_1m.md"));
         <h2 id="h-proof">Single-cell benchmarks</h2>
         <Hw />
       </div>
-      {sides.map(({ hardware, summary, cards }) => (
-        <div data-hw={hardware}>
+      <div class="versus-language" data-hw="cpu">
+        <LanguageSwitch legend="Show benchmarks for" />
+      </div>
+      {sides.map(({ hardware, language, summary, smallRun, cards }) => (
+        <div data-hw={hardware} data-language={language}>
           <p class="hw-line">
             {summary} <a href={stepsSourceUrl}>Source</a>
           </p>
+          {smallRun && <p class="hw-line">{smallRun}</p>}
           <ul class="versus-grid">
             {cards.map((card) => (
               <VersusCard {...card} />

@@ -1,12 +1,19 @@
 ---
 /**
- * Python or R: picks which code shows, by :has() in site.css, so it works
+ * Python or R: picks which side shows, by :has() in site.css, so it works
  * without scripting.
  */
+
+interface Props {
+  /** What the switch changes, for screen readers. */
+  legend: string;
+}
+
+const { legend } = Astro.props;
 ---
 
 <fieldset class="chips hw">
-  <legend class="sr">Show the code in</legend>
+  <legend class="sr">{legend}</legend>
   <label>
     <input type="radio" name="language" value="python" checked />
     <span>Python</span>
